@@ -25,7 +25,9 @@ ADMIN_KEY = os.environ.get("ADMIN_KEY")
 
 
 def is_admin(auth):
-    return auth.get("role") == "admin" and (not ADMIN_KEY or auth.get("key") == ADMIN_KEY)
+    return auth.get("role") == "admin" and (
+        not ADMIN_KEY or auth.get("key") == ADMIN_KEY
+    )
 
 
 # Any origin may connect by default. Set CORS_ALLOWED_ORIGINS to a comma-separated list to lock it down.
@@ -35,6 +37,8 @@ CORS_ALLOWED_ORIGINS = _origins.split(",") if _origins and _origins != "*" else 
 sio = socketio.AsyncServer(
     async_mode="aiohttp", cors_allowed_origins=CORS_ALLOWED_ORIGINS
 )
+
+
 @web.middleware
 async def not_found(request, handler):
     """Serve the festive 404 page for any URL we don't know."""
@@ -68,7 +72,9 @@ def state():
         "players": {"red": len(PLAYERS_RED), "green": len(PLAYERS_GREEN)},
         "seconds": ROUND_SECONDS,
         # Seconds left, or None if the round hasn't started. Hosts run their own countdown from this.
-        "remaining": None if ROUND_ENDS_AT is None else max(0.0, ROUND_ENDS_AT - time.monotonic()),
+        "remaining": None
+        if ROUND_ENDS_AT is None
+        else max(0.0, ROUND_ENDS_AT - time.monotonic()),
         "winner": WINNER,
         "phase": tug_phase(),
     }
@@ -87,7 +93,11 @@ def tug_round():
 
 async def end_round_if_time_is_up():
     global WINNER, CHANGED
-    if WINNER is None and ROUND_ENDS_AT is not None and time.monotonic() >= ROUND_ENDS_AT:
+    if (
+        WINNER is None
+        and ROUND_ENDS_AT is not None
+        and time.monotonic() >= ROUND_ENDS_AT
+    ):
         if CLICKS_RED > CLICKS_GREEN:
             WINNER = "red"
         elif CLICKS_GREEN > CLICKS_RED:
@@ -215,7 +225,9 @@ async def start_sending(app):
 SORT_NS = "/sort"
 SORT_HOUSES = 4  # gift kind N belongs in house N (0 red square, 1 blue circle, 2 green triangle, 3 gold star)
 SORT_ROUND_SECONDS = int(os.environ.get("SORT_ROUND_SECONDS", 60))
-SORT_WRONG_LOCK_SECONDS = 1.0  # a wrong house freezes that player briefly, so tapping every house doesn't pay
+SORT_WRONG_LOCK_SECONDS = (
+    1.0  # a wrong house freezes that player briefly, so tapping every house doesn't pay
+)
 
 SORT_SCORE_RED = 0
 SORT_SCORE_GREEN = 0
@@ -244,7 +256,11 @@ def sort_team_of(sid):
 
 
 def sort_remaining():
-    return None if SORT_ROUND_ENDS_AT is None else max(0.0, SORT_ROUND_ENDS_AT - time.monotonic())
+    return (
+        None
+        if SORT_ROUND_ENDS_AT is None
+        else max(0.0, SORT_ROUND_ENDS_AT - time.monotonic())
+    )
 
 
 def sort_round():
@@ -255,7 +271,12 @@ def sort_round():
         phase = "waiting"
     else:
         phase = "running"
-    return {"phase": phase, "winner": SORT_WINNER, "remaining": sort_remaining(), "seconds": SORT_ROUND_SECONDS}
+    return {
+        "phase": phase,
+        "winner": SORT_WINNER,
+        "remaining": sort_remaining(),
+        "seconds": SORT_ROUND_SECONDS,
+    }
 
 
 def sort_state():
@@ -272,7 +293,11 @@ def sort_state():
 
 async def sort_end_round_if_time_is_up():
     global SORT_WINNER, SORT_CHANGED
-    if SORT_WINNER is None and SORT_ROUND_ENDS_AT is not None and time.monotonic() >= SORT_ROUND_ENDS_AT:
+    if (
+        SORT_WINNER is None
+        and SORT_ROUND_ENDS_AT is not None
+        and time.monotonic() >= SORT_ROUND_ENDS_AT
+    ):
         if SORT_SCORE_RED > SORT_SCORE_GREEN:
             SORT_WINNER = "red"
         elif SORT_SCORE_GREEN > SORT_SCORE_RED:
@@ -331,7 +356,9 @@ async def sort_deliver(sid, data):
 
     if house != SORT_GIFTS.get(sid):
         SORT_LOCKED_UNTIL[sid] = now + SORT_WRONG_LOCK_SECONDS
-        await sio.emit("wrong", {"locked": SORT_WRONG_LOCK_SECONDS}, to=sid, namespace=SORT_NS)
+        await sio.emit(
+            "wrong", {"locked": SORT_WRONG_LOCK_SECONDS}, to=sid, namespace=SORT_NS
+        )
         return
 
     if team == "red":
@@ -348,7 +375,11 @@ async def sort_deliver(sid, data):
 async def sort_start(sid):
     """The admin starts the clock."""
     global SORT_ROUND_ENDS_AT, SORT_CHANGED
-    if "sort-admins" in sio.rooms(sid, namespace=SORT_NS) and SORT_ROUND_ENDS_AT is None and SORT_WINNER is None:
+    if (
+        "sort-admins" in sio.rooms(sid, namespace=SORT_NS)
+        and SORT_ROUND_ENDS_AT is None
+        and SORT_WINNER is None
+    ):
         SORT_ROUND_ENDS_AT = time.monotonic() + SORT_ROUND_SECONDS
         SORT_CHANGED = True
         await sio.emit("round", sort_round(), namespace=SORT_NS)
@@ -357,7 +388,13 @@ async def sort_start(sid):
 @sio.on("reset", namespace=SORT_NS)
 async def sort_reset(sid):
     """A sort host or the admin clears the scores and goes back to the join screen."""
-    global SORT_SCORE_RED, SORT_SCORE_GREEN, SORT_HOUSE_TOTALS, SORT_ROUND_ENDS_AT, SORT_WINNER, SORT_CHANGED
+    global \
+        SORT_SCORE_RED, \
+        SORT_SCORE_GREEN, \
+        SORT_HOUSE_TOTALS, \
+        SORT_ROUND_ENDS_AT, \
+        SORT_WINNER, \
+        SORT_CHANGED
     if "sort-hosts" not in sio.rooms(sid, namespace=SORT_NS):
         return
     SORT_SCORE_RED = SORT_SCORE_GREEN = 0
@@ -410,18 +447,36 @@ async def sort_start_sending(app):
 
 COOKIE_NS = "/cookies"
 COOKIE_STATIONS = ["mix", "chips", "sheet", "plate"]
-COOKIE_INPUT = {"chips": "dough", "sheet": "chipped", "plate": "hot"}  # what each station uses up
-COOKIE_NEED = {"mix": 0, "chips": 1, "sheet": 4, "plate": 4}  # how many of it one job takes
+COOKIE_INPUT = {
+    "chips": "dough",
+    "sheet": "chipped",
+    "plate": "hot",
+}  # what each station uses up
+COOKIE_NEED = {
+    "mix": 0,
+    "chips": 1,
+    "sheet": 4,
+    "plate": 4,
+}  # how many of it one job takes
 COOKIE_DOUGH_PER_BOWL = 1
-COOKIE_CHIPPED_PER_DOUGH = 4  # chipping one dough makes this many cookies, so the sheets fill fast
+COOKIE_CHIPPED_PER_DOUGH = (
+    4  # chipping one dough makes this many cookies, so the sheets fill fast
+)
 COOKIE_OVEN_SECONDS = 4
 # Jobs finished faster than this are ignored, so a player can't skip the gesture.
-COOKIE_MIN_SECONDS = {"mix": 7.5, "chips": 0.8, "sheet": 0.8, "plate": 0.8}  # mixing is about 8s of stirring
+COOKIE_MIN_SECONDS = {
+    "mix": 7.5,
+    "chips": 0.8,
+    "sheet": 0.8,
+    "plate": 0.8,
+}  # mixing is about 8s of stirring
 COOKIE_ROUND_SECONDS = int(os.environ.get("COOKIE_ROUND_SECONDS", 90))
 
 COOKIE_STATION_OF = {}  # sid -> station
 COOKIE_JOBS = {}  # sid -> {"id", "station", "started"}: the job that player is doing right now
-COOKIE_WAITING = {station: [] for station in COOKIE_STATIONS}  # players with nothing to do, first come first served
+COOKIE_WAITING = {
+    station: [] for station in COOKIE_STATIONS
+}  # players with nothing to do, first come first served
 COOKIE_STOCK = {"dough": 0, "chipped": 0, "hot": 0}
 COOKIE_OVEN = []  # time.monotonic() when each sheet in the oven is baked
 COOKIE_PLATES = 0
@@ -440,15 +495,30 @@ def cookie_phase():
 
 
 def cookie_round():
-    remaining = None if COOKIE_ROUND_ENDS_AT is None else max(0.0, COOKIE_ROUND_ENDS_AT - time.monotonic())
-    return {"phase": cookie_phase(), "remaining": remaining, "seconds": COOKIE_ROUND_SECONDS, "plates": COOKIE_PLATES}
+    remaining = (
+        None
+        if COOKIE_ROUND_ENDS_AT is None
+        else max(0.0, COOKIE_ROUND_ENDS_AT - time.monotonic())
+    )
+    return {
+        "phase": cookie_phase(),
+        "remaining": remaining,
+        "seconds": COOKIE_ROUND_SECONDS,
+        "plates": COOKIE_PLATES,
+    }
 
 
 def cookie_state():
     now = time.monotonic()
     return {
-        "players": {st: sum(1 for v in COOKIE_STATION_OF.values() if v == st) for st in COOKIE_STATIONS},
-        "busy": {st: sum(1 for j in COOKIE_JOBS.values() if j["station"] == st) for st in COOKIE_STATIONS},
+        "players": {
+            st: sum(1 for v in COOKIE_STATION_OF.values() if v == st)
+            for st in COOKIE_STATIONS
+        },
+        "busy": {
+            st: sum(1 for j in COOKIE_JOBS.values() if j["station"] == st)
+            for st in COOKIE_STATIONS
+        },
         "waiting": {st: len(COOKIE_WAITING[st]) for st in COOKIE_STATIONS},
         "done": dict(COOKIE_DONE),
         "stock": dict(COOKIE_STOCK),
@@ -476,8 +546,14 @@ async def cookie_give_job(sid):
     if sid in COOKIE_WAITING[station]:
         COOKIE_WAITING[station].remove(sid)
     COOKIE_NEXT_JOB += 1
-    COOKIE_JOBS[sid] = {"id": COOKIE_NEXT_JOB, "station": station, "started": time.monotonic()}
-    await sio.emit("job", {"id": COOKIE_NEXT_JOB, "station": station}, to=sid, namespace=COOKIE_NS)
+    COOKIE_JOBS[sid] = {
+        "id": COOKIE_NEXT_JOB,
+        "station": station,
+        "started": time.monotonic(),
+    }
+    await sio.emit(
+        "job", {"id": COOKIE_NEXT_JOB, "station": station}, to=sid, namespace=COOKIE_NS
+    )
 
 
 async def cookie_feed(station):
@@ -491,7 +567,11 @@ async def cookie_feed(station):
 
 async def cookie_end_round_if_time_is_up():
     global COOKIE_OVER, COOKIE_CHANGED
-    if not COOKIE_OVER and COOKIE_ROUND_ENDS_AT is not None and time.monotonic() >= COOKIE_ROUND_ENDS_AT:
+    if (
+        not COOKIE_OVER
+        and COOKIE_ROUND_ENDS_AT is not None
+        and time.monotonic() >= COOKIE_ROUND_ENDS_AT
+    ):
         COOKIE_OVER = True
         COOKIE_JOBS.clear()
         for waiting in COOKIE_WAITING.values():
@@ -548,7 +628,12 @@ async def cookie_done(sid, data):
     global COOKIE_PLATES, COOKIE_CHANGED
     await cookie_end_round_if_time_is_up()
     job = COOKIE_JOBS.get(sid)
-    if job is None or not isinstance(data, dict) or data.get("id") != job["id"] or cookie_phase() != "running":
+    if (
+        job is None
+        or not isinstance(data, dict)
+        or data.get("id") != job["id"]
+        or cookie_phase() != "running"
+    ):
         return
     station = job["station"]
     if time.monotonic() - job["started"] < COOKIE_MIN_SECONDS[station]:
@@ -576,7 +661,10 @@ async def cookie_done(sid, data):
 async def cookie_start(sid):
     """The admin opens the bakery."""
     global COOKIE_ROUND_ENDS_AT, COOKIE_CHANGED
-    if "cookie-admins" not in sio.rooms(sid, namespace=COOKIE_NS) or cookie_phase() != "waiting":
+    if (
+        "cookie-admins" not in sio.rooms(sid, namespace=COOKIE_NS)
+        or cookie_phase() != "waiting"
+    ):
         return
     COOKIE_ROUND_ENDS_AT = time.monotonic() + COOKIE_ROUND_SECONDS
     COOKIE_CHANGED = True
@@ -674,8 +762,8 @@ async def sort_host_page(request):
 
 
 app.router.add_static("/static", "static")
-app.router.add_get("/", index)
-app.router.add_get("/host", host)
+app.router.add_get("/rope", index)
+app.router.add_get("/rope/host", host)
 app.on_startup.append(start_sending)
 app.router.add_get("/admin", admin_page)
 app.router.add_get("/sort", sort_page)
