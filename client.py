@@ -15,5 +15,5 @@ def my_message(data):
 def disconnect():
     print('disconnected from server')
 
-sio.connect('http://127.0.0.1:5000')
+sio.connect('http://127.0.0.1:8080')
 sio.wait()
