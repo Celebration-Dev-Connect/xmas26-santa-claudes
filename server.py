@@ -28,14 +28,19 @@ async def index(request):
 
 
 @sio.event
-def connect(sid, environ, var):
+async def connect(sid, environ, var):
     print("connect ", sid, var)
+
+    team = 0
     if len(PLAYERS_RED) > len(PLAYERS_GREEN):
         # If there are more players on red, then add them to green
         PLAYERS_GREEN.append(sid)
+        team = 1
     else:
         # If there are more players on green, or they are equal, add them to red
         PLAYERS_RED.append(sid)
+
+    await sio.emit("team_info", {"sid": sid, "team": team}, to=sid)
 
 
 @sio.event
@@ -45,7 +50,17 @@ async def chat_message(sid, data):
 
 @sio.event
 async def click(sid):
-    print(sid)
+    global CLICKS_RED
+    global CLICKS_GREEN
+
+    if sid in PLAYERS_RED:
+        CLICKS_RED += 1
+        print("red clicked")
+
+    if sid in PLAYERS_GREEN:
+        CLICKS_GREEN += 1
+        print("green clicked")
+
 
 @sio.event
 def disconnect(sid):
