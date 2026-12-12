@@ -55,11 +55,9 @@ async def click(sid):
 
     if sid in PLAYERS_RED:
         CLICKS_RED += 1
-        print("red clicked")
 
     if sid in PLAYERS_GREEN:
         CLICKS_GREEN += 1
-        print("green clicked")
 
 
 @sio.event
