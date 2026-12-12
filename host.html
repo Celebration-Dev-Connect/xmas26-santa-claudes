@@ -335,7 +335,7 @@
     // The QR sends phones to the player page; pass the ?server override along for local testing.
     const lobby = createLobby({
       title: "Tug of War",
-      joinUrl: `${SERVER}/` + (new URLSearchParams(location.search).has("server") ? `?server=${encodeURIComponent(SERVER)}` : ""),
+      joinUrl: `${SERVER}/rope` + (new URLSearchParams(location.search).has("server") ? `?server=${encodeURIComponent(SERVER)}` : ""),
     });
     lobby.show(true);
     const socket = io(SERVER, {
@@ -346,7 +346,7 @@
 
     // ---- State the server sends: two ints and some extras ----
     // The server runs the 60s clock and picks the winner. margin is only how many clicks ahead
-    // pulls the rope all the way to one side; change it per screen with /host?margin=50.
+    // pulls the rope all the way to one side; change it per screen with /rope/host?margin=50.
     const margin = Number(new URLSearchParams(location.search).get("margin")) || 150;
     let red = 0, green = 0, winner = null;
     let roundSeconds = 60;
@@ -357,7 +357,7 @@
     let lastDanger = null;
     const history = [];     // [time, red, green] over the last second, for pulls/s
 
-    socket.on("connect", () => { $("status").textContent = "live · players join at " + SERVER; $("status").classList.remove("off"); });
+    socket.on("connect", () => { $("status").textContent = `live · players join at ${SERVER}/rope`; $("status").classList.remove("off"); });
     socket.on("disconnect", () => { $("status").textContent = "lost the North Pole, reconnecting…"; $("status").classList.add("off"); });
 
     socket.on("tug", (s) => {
