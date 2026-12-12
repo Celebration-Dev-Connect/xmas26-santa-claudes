@@ -127,6 +127,44 @@
                 text-shadow: none;
                 filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.4));
             }
+            /* Team Elf: the button's colours are var-driven, so swap them. */
+            body.team-green .pull {
+                --red: #1f9d55;
+                --red-dark: #0c4d28;
+                --green: #d42426;
+            }
+            body.team-green .pull .label {
+                background: rgba(12, 77, 40, 0.6);
+            }
+
+            .team-badge {
+                position: fixed;
+                left: 50%;
+                bottom: max(4vh, env(safe-area-inset-bottom));
+                transform: translateX(-50%);
+                padding: 0.2em 0.9em 0.3em;
+                border-radius: 999px;
+                white-space: nowrap;
+                pointer-events: none;
+                color: var(--snow);
+                font-size: clamp(1.4rem, 6vmin, 2.6rem);
+                background: rgba(0, 0, 0, 0.35);
+                box-shadow: 0 0 0 3px var(--gold);
+                transition: background 300ms;
+            }
+            body.team-red .team-badge {
+                background: #d42426;
+                box-shadow: 0 6px 0 #8f1416, 0 0 0 3px var(--gold), 0 0 30px rgba(212, 36, 38, 0.6);
+            }
+            body.team-green .team-badge {
+                background: #1f9d55;
+                box-shadow: 0 6px 0 #0c4d28, 0 0 0 3px var(--gold), 0 0 30px rgba(31, 157, 85, 0.6);
+            }
+            body:not(.team-red):not(.team-green) .team-badge {
+                opacity: 0.7;
+                font-size: clamp(1rem, 4vmin, 1.6rem);
+            }
+
             .pull.disconnected {
                 filter: grayscale(0.8) brightness(0.7);
                 cursor: progress;
@@ -329,13 +367,25 @@
             <span class="bow" aria-hidden="true">🎀</span>
             <span class="label">PULL!</span>
         </button>
+        <div class="team-badge" id="teamBadge" role="status">finding your team…</div>
 
         <script type="module">
             import { io } from "socket.io-client";
 
+            // Always the public ngrok URL: a page served anywhere else that pointed at localhost
+            // would reach the visitor's own machine, which browsers block as a CORS error.
+            // For local dev without ngrok, open the page with ?server=http://localhost:8080
+            const SERVER =
+                new URLSearchParams(location.search).get("server") ??
+                "https://valley-quotable-favorable.ngrok-free.dev";
             const socket = io(
-                "localhost:8080", // https://valley-quotable-favorable.ngrok-free.dev
+                SERVER,
                 {
+                    // Sent on every (re)connect, so a dropped player rejoins the same team.
+                    auth: (cb) => {
+                        const team = sessionStorage.getItem("team");
+                        cb(team === null ? {} : { team: Number(team) });
+                    },
                     reconnectionDelayMax: 10000,
                     // Without this, ngrok's free tier answers the polling requests with its "you are about to visit" page.
                     extraHeaders: { "ngrok-skip-browser-warning": "true" },
@@ -345,6 +395,22 @@
 
             socket.on("connect", () => button.classList.remove("disconnected"));
             socket.on("disconnect", () => button.classList.add("disconnected"));
+            // team_info.team: 0 = red (Team Santa), 1 = green (Team Elf)
+            const TEAMS = [
+                { cls: "team-red", name: "Team Santa", emoji: "🎅" },
+                { cls: "team-green", name: "Team Elf", emoji: "🧝" },
+            ];
+            socket.on("team_info", ({ team }) => {
+                const isNew = sessionStorage.getItem("team") !== String(team);
+                sessionStorage.setItem("team", team);
+                const t = TEAMS[team];
+                document.body.classList.remove(...TEAMS.map((x) => x.cls));
+                document.body.classList.add(t.cls);
+                document.getElementById("teamBadge").textContent = `${t.emoji} You're on ${t.name}`;
+                button.setAttribute("aria-label", `Pull for ${t.name}`);
+                // Only celebrate a fresh assignment, not a refresh or reconnect onto the same team.
+                if (isNew) shout(`${t.name.toUpperCase()}!`);
+            });
 
             const BURSTS = ["❄️", "⭐", "🎄", "🎁", "✨", "🔔"];
 
