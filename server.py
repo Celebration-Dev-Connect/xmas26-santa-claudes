@@ -9,6 +9,7 @@ CLICKS_RED = 0
 CLICKS_GREEN = 0
 PLAYERS_RED = []
 PLAYERS_GREEN = []
+PLAYER_CLICKS = {}
 
 # Any origin may connect by default. Set CORS_ALLOWED_ORIGINS to a comma-separated list to lock it down.
 _origins = os.environ.get("CORS_ALLOWED_ORIGINS")
@@ -40,7 +41,7 @@ async def connect(sid, environ, var):
         # If there are more players on green, or they are equal, add them to red
         PLAYERS_RED.append(sid)
 
-    await sio.emit("team_info", {"sid": sid, "team": team}, to=sid)
+    await sio.emit("team_info", {"team": team}, to=sid)
 
 
 @sio.event
@@ -58,6 +59,11 @@ async def click(sid):
 
     if sid in PLAYERS_GREEN:
         CLICKS_GREEN += 1
+
+    if not sid in PLAYER_CLICKS:
+        PLAYER_CLICKS[sid] = 0
+
+    PLAYER_CLICKS[sid] += 1
 
 
 @sio.event
