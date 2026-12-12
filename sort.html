@@ -104,7 +104,7 @@
       font-size: 3.2rem; animation: pop 300ms ease-out;
     }
     @keyframes pop { from { transform: scale(2); opacity: 0; } }
-    body.locked .house, body.over .house, body.off .house { filter: grayscale(.85) brightness(.6); }
+    body.locked .house, body.over .house, body.off .house, body.waiting .house { filter: grayscale(.85) brightness(.6); }
     body.off .gift { filter: grayscale(.8) brightness(.6); }
 
     .burst { position: fixed; pointer-events: none; font-size: 1.8rem; animation: fly 650ms ease-out forwards; z-index: 3; }
@@ -138,7 +138,7 @@
     }
   </style>
 </head>
-<body class="off">
+<body class="off waiting">
   <canvas id="snow"></canvas>
   <ul class="lights" id="lights" aria-hidden="true"></ul>
 
@@ -273,6 +273,7 @@
       phase = r.phase;
       clockEndsAt = r.remaining === null ? null : performance.now() + r.remaining * 1000;
       document.body.classList.toggle("over", phase === "over");
+      document.body.classList.toggle("waiting", phase === "waiting");
       if (phase === "over") {
         const names = { red: "Team Santa wins!", green: "Team Elf wins!", tie: "It's a tie!" };
         $("overTitle").textContent = names[r.winner];
@@ -305,7 +306,7 @@
     function tap(house, btn) {
       btn.classList.add("pressed");
       setTimeout(() => btn.classList.remove("pressed"), 120);
-      if (!socket.connected || waiting || gift === null || phase === "over" || performance.now() < lockedUntil) return;
+      if (!socket.connected || waiting || gift === null || phase !== "running" || performance.now() < lockedUntil) return;
       waiting = true;
       socket.emit("deliver", { house });
 
@@ -381,7 +382,7 @@
     setInterval(() => {
       if (noteTimer) return;
       const n = $("note");
-      if (phase === "waiting") n.innerHTML = "Sort a gift to start the clock!";
+      if (phase === "waiting") n.innerHTML = "Waiting for the host to start…";
       else if (phase === "running" && clockEndsAt !== null) {
         const s = Math.max(0, Math.ceil((clockEndsAt - performance.now()) / 1000));
         n.innerHTML = `Which house? <span class="clock">⏱ ${s}s</span>`;

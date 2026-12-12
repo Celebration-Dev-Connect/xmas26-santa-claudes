@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>North Pole Control · Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <script type="importmap">
+    { "imports": { "socket.io-client": "https://cdn.socket.io/4.8.4/socket.io.esm.min.js" } }
+  </script>
+  <style>
+    :root {
+      --red: #d42426; --red-dark: #8f1416;
+      --green: #1f9d55; --green-dark: #0c4d28;
+      --gold: #f8b229; --snow: #fffdf7;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%;
+      background: radial-gradient(ellipse at top, #12324a 0%, #07131f 70%) fixed;
+      color: var(--snow);
+      font-family: 'Mountains of Christmas', Georgia, serif;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 5vh 4vw 6vh; }
+    h1 {
+      margin: 0 0 .1em; text-align: center; font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1;
+      text-shadow: 0 5px 0 var(--red-dark), 0 0 40px rgba(248,178,41,.45);
+    }
+    .sub { text-align: center; font-family: Georgia, serif; opacity: .7; margin: 0 0 4vh; }
+    .error {
+      display: none; margin: 0 auto 3vh; max-width: 640px; padding: .8em 1.2em; border-radius: 14px;
+      font-family: Georgia, serif; background: rgba(212,36,38,.25); box-shadow: inset 0 0 0 2px var(--red);
+    }
+    .error.show { display: block; }
+
+    .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3vw; }
+    .game {
+      border-radius: 24px; padding: 3vh 2rem 2.6vh;
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.12), 0 20px 40px rgba(0,0,0,.35);
+      display: flex; flex-direction: column; gap: 1.6vh;
+    }
+    .game.offline { opacity: .55; }
+    .game h2 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1; }
+    .phase {
+      align-self: flex-start; padding: .15em .8em .25em; border-radius: 999px;
+      font-size: 1.3rem; background: rgba(255,255,255,.12);
+    }
+    .phase.waiting { background: rgba(248,178,41,.2); color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+    .phase.running { background: rgba(31,157,85,.25); color: #7ff0ad; box-shadow: inset 0 0 0 2px var(--green); }
+    .phase.over { background: rgba(212,36,38,.25); color: #ff9a9a; box-shadow: inset 0 0 0 2px var(--red); }
+
+    .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .team { border-radius: 16px; padding: .7em .9em; background: rgba(0,0,0,.25); }
+    .team { box-shadow: inset 0 0 0 2px var(--c); }
+    .team .name { font-size: 1.3rem; color: color-mix(in srgb, var(--c) 55%, white); }
+    .total { font-size: 1.4rem; color: var(--gold); }
+    .total b { font-size: 1.6em; color: var(--snow); font-variant-numeric: tabular-nums; }
+    .team .num { font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    .team .what { font-family: Georgia, serif; font-size: .85rem; opacity: .7; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: .8rem; }
+    button {
+      font: inherit; font-size: 1.5rem; border: 0; border-radius: 999px; cursor: pointer;
+      padding: .25em 1.1em .35em; color: var(--snow);
+      transition: transform 60ms, box-shadow 60ms, opacity 150ms;
+    }
+    button.start { background: var(--green); box-shadow: 0 6px 0 var(--green-dark), 0 0 0 3px var(--gold); }
+    button.reset { background: rgba(255,255,255,.14); box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+    button:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+    button:disabled { opacity: .35; cursor: not-allowed; }
+    button:focus-visible { outline: 3px dashed var(--gold); outline-offset: 4px; }
+
+    .links { font-family: Georgia, serif; font-size: .95rem; display: flex; flex-wrap: wrap; gap: .4em 1.2em; }
+    .links a { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>North Pole Control</h1>
+    <p class="sub">Start each game when everyone has joined. "Back to join screen" clears the scores for another round.</p>
+    <div class="error" id="error" role="alert"></div>
+    <div class="games" id="games"></div>
+  </main>
+
+  <script type="module">
+    import { io } from "socket.io-client";
+
+    const params = new URLSearchParams(location.search);
+    const SERVER = params.get("server") ?? "https://valley-quotable-favorable.ngrok-free.dev";
+    const KEY = params.get("key") ?? undefined;  // only needed if the server sets ADMIN_KEY
+    const keep = params.has("server") ? `?server=${encodeURIComponent(SERVER)}` : "";
+
+    // Each game: its Socket.IO namespace, the event its updates arrive on, its pages, its teams,
+    // and how to read each team's score (and an optional group total) from an update.
+    const RED_GREEN = [
+      { id: "red", name: "🎅 Team Santa", color: "#d42426" },
+      { id: "green", name: "🧝 Team Elf", color: "#1f9d55" },
+    ];
+    const GAMES = [
+      { id: "tug", name: "🪢 Tug of War", ns: "", event: "tug", host: "/host", player: "/",
+        teams: RED_GREEN, scoreName: "clicks", score: (s, t) => s[t] },
+      { id: "sort", name: "🎁 Chimney Express", ns: "/sort", event: "sort", host: "/sort/host", player: "/sort",
+        teams: RED_GREEN, scoreName: "gifts", score: (s, t) => s[t] },
+      { id: "cookies", name: "🍪 Cookie Factory", ns: "/cookies", event: "bakery", host: "/cookies/host", player: "/cookies",
+        teams: [
+          { id: "mix", name: "🥣 Mixing", color: "#f8b229" },
+          { id: "chips", name: "🍫 Chips", color: "#c9895a" },
+          { id: "sheet", name: "🍳 Sheets", color: "#7fc4f5" },
+          { id: "plate", name: "🍽️ Plating", color: "#ff8a8a" },
+        ],
+        scoreName: "done", score: (s, t) => s.done[t], total: (s) => `🍽️ <b>${s.plates}</b> plates for Santa` },
+    ];
+    const WINNERS = { red: "Team Santa won", green: "Team Elf won", tie: "It's a tie" };
+
+    const fmt = (secs) => { const s = Math.ceil(secs); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+    for (const game of GAMES) {
+      const card = document.createElement("section");
+      card.className = "game offline";
+      card.innerHTML = `
+        <h2></h2>
+        <div class="phase">connecting…</div>
+        <div class="teams">${game.teams.map((t) => `
+          <div class="team" style="--c:${t.color}"><div class="name">${t.name}</div>
+            <div class="num" data-k="players-${t.id}">0</div><div class="what">players</div>
+            <div class="num" data-k="score-${t.id}">0</div><div class="what">${game.scoreName}</div></div>`).join("")}
+        </div>
+        ${game.total ? `<div class="total" data-k="total"></div>` : ""}
+        <div class="actions">
+          <button class="start" disabled>▶ Start game</button>
+          <button class="reset" disabled>↺ Back to join screen</button>
+        </div>
+        <div class="links">
+          <a target="_blank" rel="noopener" href="${game.host}${keep}">Open host screen ↗</a>
+          <a target="_blank" rel="noopener" href="${game.player}${keep}">Open player page ↗</a>
+        </div>`;
+      card.querySelector("h2").textContent = game.name;
+      document.getElementById("games").appendChild(card);
+
+      const $ = (sel) => card.querySelector(sel);
+      const set = (k, v) => { $(`[data-k="${k}"]`).textContent = v; };
+      const startBtn = $(".start"), resetBtn = $(".reset"), phaseEl = $(".phase");
+      let latest = null, endsAt = null;
+
+      const socket = io(`${SERVER}${game.ns}`, {
+        auth: { role: "admin", key: KEY },
+        reconnectionDelayMax: 10000,
+        extraHeaders: { "ngrok-skip-browser-warning": "true" },
+      });
+      socket.on("connect", () => { card.classList.remove("offline"); document.getElementById("error").classList.remove("show"); });
+      socket.on("disconnect", () => { card.classList.add("offline"); phaseEl.textContent = "reconnecting…"; phaseEl.className = "phase"; render(); });
+      socket.on("connect_error", () => {
+        const err = document.getElementById("error");
+        err.textContent = KEY === undefined
+          ? "Can't connect as admin. If the server sets ADMIN_KEY, open this page with ?key=… in the URL."
+          : "Can't connect as admin. Check the ?key=… in the URL, and that the server is running.";
+        err.classList.add("show");
+      });
+
+      socket.on(game.event, (s) => {
+        latest = s;
+        endsAt = s.remaining === null ? null : performance.now() + s.remaining * 1000;
+        for (const t of game.teams) { set(`players-${t.id}`, s.players[t.id]); set(`score-${t.id}`, game.score(s, t.id)); }
+        if (game.total) $(`[data-k="total"]`).innerHTML = game.total(s);
+        render();
+      });
+
+      function render() {
+        const live = socket.connected && latest;
+        const phase = latest?.phase;
+        startBtn.disabled = !live || phase !== "waiting";
+        resetBtn.disabled = !live || phase === "waiting";
+        if (!live) return;
+        phaseEl.className = `phase ${phase}`;
+        if (phase === "waiting") {
+          const n = Object.values(latest.players).reduce((a, b) => a + b, 0);
+          phaseEl.textContent = `Join screen · ${n} player${n === 1 ? "" : "s"} in`;
+        } else if (phase === "running") {
+          phaseEl.textContent = `Running · ${fmt(Math.max(0, (endsAt - performance.now()) / 1000))} left`;
+        } else {
+          phaseEl.textContent = latest.winner ? `Over · ${WINNERS[latest.winner]}` : "Over";
+        }
+      }
+      setInterval(render, 250);
+
+      startBtn.addEventListener("click", () => socket.emit("start"));
+      resetBtn.addEventListener("click", () => {
+        if (latest?.phase === "running" && !confirm(`${game.name.replace(/^\S+ /, "")} is still running. Stop it and clear the scores?`)) return;
+        socket.emit("reset");
+      });
+    }
+  </script>
+</body>
+</html>

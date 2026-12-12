@@ -165,6 +165,29 @@
                 font-size: clamp(1rem, 4vmin, 1.6rem);
             }
 
+            /* Before the admin starts, and after the buzzer, the button rests. */
+            body.waiting .pull,
+            body.over .pull {
+                filter: grayscale(0.7) brightness(0.75);
+                animation: none;
+            }
+            .round-note {
+                position: fixed;
+                left: 50%;
+                top: 9vh;
+                transform: translateX(-50%);
+                white-space: nowrap;
+                pointer-events: none;
+                color: var(--gold);
+                font-size: clamp(1.3rem, 6vmin, 2.4rem);
+                text-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+                display: none;
+            }
+            body.waiting .round-note,
+            body.over .round-note {
+                display: block;
+            }
+
             .pull.disconnected {
                 filter: grayscale(0.8) brightness(0.7);
                 cursor: progress;
@@ -358,7 +381,7 @@
             }
         </style>
     </head>
-    <body>
+    <body class="waiting">
         <canvas id="snow"></canvas>
         <ul class="lights" id="lights" aria-hidden="true"></ul>
         <div class="combo" id="combo" aria-hidden="true"></div>
@@ -368,6 +391,7 @@
             <span class="label">PULL!</span>
         </button>
         <div class="team-badge" id="teamBadge" role="status">finding your team…</div>
+        <div class="round-note" id="roundNote" role="status">Waiting for the host to start…</div>
 
         <script type="module">
             import { io } from "socket.io-client";
@@ -400,6 +424,19 @@
                 { cls: "team-red", name: "Team Santa", emoji: "🎅" },
                 { cls: "team-green", name: "Team Elf", emoji: "🧝" },
             ];
+            // The admin starts each round; clicks only count while it's running.
+            let phase = "waiting";
+            socket.on("round", (r) => {
+                const was = phase;
+                phase = r.phase;
+                document.body.classList.toggle("waiting", phase === "waiting");
+                document.body.classList.toggle("over", phase === "over");
+                const names = { red: "Team Santa won!", green: "Team Elf won!", tie: "It's a tie!" };
+                document.getElementById("roundNote").textContent =
+                    phase === "over" ? `Time's up! ${names[r.winner]}` : "Waiting for the host to start…";
+                if (phase === "running" && was !== "running") shout("PULL!");
+            });
+
             socket.on("team_info", ({ team }) => {
                 const isNew = sessionStorage.getItem("team") !== String(team);
                 sessionStorage.setItem("team", team);
@@ -519,7 +556,7 @@
             }
 
             function pull(x, y) {
-                if (!socket.connected) return;
+                if (!socket.connected || phase !== "running") return;
                 socket.emit("click");
                 navigator.vibrate?.(15);
                 button.classList.add("pressed");

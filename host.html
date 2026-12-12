@@ -281,7 +281,7 @@
       </div>
       <div class="mid">
         <div class="clock" id="clock">1:00</div>
-        <div class="clock-note" id="clockNote">first pull starts the clock</div>
+        <div class="clock-note" id="clockNote">waiting for the start</div>
         <div class="gap" id="gap"><span class="big">⚖️</span>dead even</div>
       </div>
       <div class="team green">
@@ -313,24 +313,31 @@
   </div>
 
   <div class="status off" id="status">connecting to the North Pole…</div>
-  <div class="hint">R = new round</div>
+  <div class="hint">R = back to the join screen</div>
 
   <div class="win" id="win">
     <div>
       <h2 id="winTitle">Team Santa wins!</h2>
       <p id="winSub">The rope is theirs.</p>
-      <button class="again" id="again">Pull again 🎄</button>
+      <button class="again" id="again">Back to the join screen 🎄</button>
     </div>
   </div>
 
   <script type="module">
     import { io } from "socket.io-client";
+    import { createLobby } from "/static/lobby.js";
 
     const $ = (id) => document.getElementById(id);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // Same server as the player page; override with ?server=http://localhost:8080 for local dev.
     const SERVER = new URLSearchParams(location.search).get("server") ?? "https://valley-quotable-favorable.ngrok-free.dev";
+    // The QR sends phones to the player page; pass the ?server override along for local testing.
+    const lobby = createLobby({
+      title: "Tug of War",
+      joinUrl: `${SERVER}/` + (new URLSearchParams(location.search).has("server") ? `?server=${encodeURIComponent(SERVER)}` : ""),
+    });
+    lobby.show(true);
     const socket = io(SERVER, {
       auth: { role: "host" },
       reconnectionDelayMax: 10000,
@@ -374,6 +381,8 @@
 
       roundSeconds = s.seconds;
       endsAt = s.remaining === null ? null : performance.now() + s.remaining * 1000;
+      lobby.update(s.players);
+      lobby.show(s.phase === "waiting");
 
       if (s.winner && !winner) celebrate(s.winner);
       if (!s.winner && winner) newRound();
@@ -507,7 +516,7 @@
       $("clock").textContent = `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
       document.body.classList.toggle("waiting", endsAt === null && !winner);
       document.body.classList.toggle("final", endsAt !== null && !winner && left <= 10 && left > 0);
-      $("clockNote").textContent = winner ? "time!" : endsAt === null ? "first pull starts the clock" : "";
+      $("clockNote").textContent = winner ? "time!" : endsAt === null ? "waiting for the start" : "";
 
       if (endsAt !== null && !winner && whole !== lastSecond) {
         const lead = green > red ? "green" : "red";

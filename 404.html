@@ -79,6 +79,8 @@
       filter: drop-shadow(0 6px 10px rgba(0,0,0,.5));
       animation: fly 9s linear infinite;
     }
+    /* The emoji face left; mirroring the group puts the reindeer in front, facing the way it flies. */
+    .sleigh .team { display: inline-block; scale: -1 1; }
     @keyframes fly {
       0%   { transform: translate(-30vw, 6vh) rotate(-4deg); }
       50%  { transform: translate(50vw, 0) rotate(2deg); }
@@ -106,7 +108,7 @@
 </head>
 <body>
   <canvas id="snow"></canvas>
-  <div class="sleigh" aria-hidden="true">🦌🦌🛷🎅</div>
+  <div class="sleigh" aria-hidden="true"><span class="team">🦌🦌🛷🎅</span></div>
   <div class="drift" aria-hidden="true"></div>
   <div class="gift peek" aria-hidden="true">🎁</div>
 
