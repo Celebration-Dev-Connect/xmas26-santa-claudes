@@ -5,13 +5,9 @@ import socketio
 
 PORT = int(os.environ.get("PORT", 8080))
 
-# Comma-separated list, or "*" to allow any origin. "*" only works as a bare string, not inside a list.
+# Any origin may connect by default. Set CORS_ALLOWED_ORIGINS to a comma-separated list to lock it down.
 _origins = os.environ.get("CORS_ALLOWED_ORIGINS")
-CORS_ALLOWED_ORIGINS = (
-    "*" if _origins == "*"
-    else _origins.split(",") if _origins
-    else [f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}"]
-)
+CORS_ALLOWED_ORIGINS = _origins.split(",") if _origins and _origins != "*" else "*"
 
 sio = socketio.AsyncServer(async_mode="aiohttp", cors_allowed_origins=CORS_ALLOWED_ORIGINS)
 app = web.Application()
