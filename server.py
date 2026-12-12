@@ -44,6 +44,10 @@ async def chat_message(sid, data):
 
 
 @sio.event
+async def click(sid):
+    print(sid)
+
+@sio.event
 def disconnect(sid):
     print("disconnect ", sid)
 
