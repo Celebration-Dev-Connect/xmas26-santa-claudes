@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # Every game we ship: where players go, where the big screen goes, and the
 # Socket.IO namespace its pages connect to ("" is the default namespace).
 GAMES = {
-    "tug of war": {"player": "/", "host": "/host", "namespace": ""},
+    "tug of war": {"player": "/rope", "host": "/rope/host", "namespace": ""},
     "gift sorting": {"player": "/sort", "host": "/sort/host", "namespace": "/sort"},
     "cookie factory": {"player": "/cookies", "host": "/cookies/host", "namespace": "/cookies"},
 }
