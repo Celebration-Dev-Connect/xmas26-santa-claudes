@@ -1,0 +1,367 @@
+# Deploy: puts this repo's app online on the hackathon Launchpad.
+# Start it by hand: Actions → Deploy → Run workflow, or `./launchpad deploy`.
+# It NEVER runs on push. Please don't add a push trigger (AGENTS.md explains why).
+# Contract: specs/002-aws-launchpad/contracts/deploy-workflow.md in the organizers' repo.
+
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # lets GitHub hand AWS a short-lived identity token (no keys anywhere)
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  PREFIX: ${{ vars.LAUNCHPAD_PREFIX }}
+  AWS_REGION: ${{ vars.LAUNCHPAD_REGION }}
+  CLUSTER: ${{ vars.LAUNCHPAD_CLUSTER }}
+
+jobs:
+  deploy:
+    name: Deploy to the Launchpad
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      url: ${{ steps.summary.outputs.url }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Work out the team name
+        id: team
+        run: |
+          prefix=$(jq -r '.prefix // empty' .launchpad/manifest.json 2>/dev/null || true)
+          [ -n "$prefix" ] || prefix="$PREFIX"
+          repo="${GITHUB_REPOSITORY#*/}"
+          team="${repo#"$prefix"-}"
+          if [ "$team" = "$repo" ] || ! printf '%s' "$team" | grep -Eq '^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$'; then
+            echo "::error::This repo ($repo) isn't a Launchpad team repo named $prefix-<team>."
+            exit 1
+          fi
+          echo "team=$team" >> "$GITHUB_OUTPUT"
+          echo "service=$prefix-$team" >> "$GITHUB_OUTPUT"
+          echo "Team: $team"
+
+      - name: Sign in to AWS (short-lived, no keys)
+        id: aws
+        continue-on-error: true
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.LAUNCHPAD_ROLE_ARN }}
+          aws-region: ${{ vars.LAUNCHPAD_REGION }}
+          role-session-name: deploy-${{ steps.team.outputs.team }}
+
+      # 1. Closed? After teardown the role is gone (sign-in fails) or the closed flag is set (FR-009c).
+      - name: Check the Launchpad is open
+        env:
+          SIGNED_IN: ${{ steps.aws.outcome }}
+        run: |
+          closed_msg="The hackathon Launchpad is closed. Your code is still yours: run it locally or deploy it anywhere you like."
+          if [ "$SIGNED_IN" != "success" ]; then
+            echo "::error::$closed_msg"
+            exit 1
+          fi
+          closed=$(aws ssm get-parameter --name "/launchpad/$PREFIX/closed" --query Parameter.Value --output text 2>/dev/null || echo "true")
+          if [ "$closed" = "true" ]; then
+            echo "::error::$closed_msg"
+            exit 1
+          fi
+
+      # 2. Setup files intact (FR-012b), and `./launchpad init` has been run.
+      - name: Check the Launchpad files are in place
+        run: |
+          missing=""
+          for f in launchpad .launchpad/manifest.json AGENTS.md .github/workflows/deploy.yml; do
+            [ -e "$f" ] || missing="$missing $f"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Deploy setup files were removed or changed: restore them from the template.$missing"
+            exit 1
+          fi
+          starter=$(jq -r '.starter // empty' .launchpad/manifest.json)
+          if [ -z "$starter" ]; then
+            echo "::error::This repo isn't set up yet. Run ./launchpad init (see QUICKSTART.md), push, then deploy."
+            exit 1
+          fi
+          if [ ! -f Dockerfile ]; then
+            echo "::error::There's no Dockerfile at the top of the repo. The Launchpad needs one that serves on \$PORT."
+            exit 1
+          fi
+
+      # 3. Held offline by the hosts? (FR-008b)
+      - name: Check the app isn't held offline
+        env:
+          TEAM: ${{ steps.team.outputs.team }}
+        run: |
+          held=$(aws ssm get-parameter --name "/launchpad/$PREFIX/$TEAM/held" --query Parameter.Value --output text 2>/dev/null || echo "false")
+          if [ "$held" = "true" ]; then
+            echo "::error::Your app is held offline by the hosts. Talk to Chase or Caleb."
+            exit 1
+          fi
+
+      # 4. Tests guard the deploy (FR-006a): if they fail, nothing is deployed.
+      - name: Read the starter
+        id: starter
+        run: |
+          echo "starter=$(jq -r '.starter // empty' .launchpad/manifest.json)" >> "$GITHUB_OUTPUT"
+          echo "test=$(jq -r '.testCommand // empty' .launchpad/manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node
+        if: steps.starter.outputs.starter == 'node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Python
+        if: steps.starter.outputs.starter == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the tests
+        if: steps.starter.outputs.test != ''
+        env:
+          STARTER: ${{ steps.starter.outputs.starter }}
+          TEST_COMMAND: ${{ steps.starter.outputs.test }}
+        run: |
+          case "$STARTER" in
+            node) npm ci --no-audit --no-fund ;;
+            python)
+              if [ -f requirements-dev.txt ]; then pip install -q -r requirements-dev.txt
+              elif [ -f requirements.txt ]; then pip install -q -r requirements.txt pytest; fi ;;
+          esac
+          if ! sh -c "$TEST_COMMAND"; then
+            echo "::error::Tests failed, so nothing was deployed."
+            exit 1
+          fi
+
+      # 5–6. Build on GitHub's runner (no Docker needed on laptops) and push to the event registry.
+      - name: Make sure the image repository exists
+        id: ecr
+        env:
+          TEAM: ${{ steps.team.outputs.team }}
+          EVENT_TAG: ${{ vars.LAUNCHPAD_EVENT_TAG }}
+        run: |
+          repo="$PREFIX/$TEAM"
+          if ! aws ecr describe-repositories --repository-names "$repo" >/dev/null 2>&1; then
+            aws ecr create-repository --repository-name "$repo" \
+              --image-scanning-configuration scanOnPush=false \
+              --tags "Key=${EVENT_TAG%%=*},Value=${EVENT_TAG#*=}" >/dev/null
+            echo "Created image repository $repo"
+          fi
+          echo "repo=$repo" >> "$GITHUB_OUTPUT"
+
+      - name: Sign in to the image registry
+        id: registry
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push the image
+        id: image
+        env:
+          REGISTRY: ${{ steps.registry.outputs.registry }}
+          REPO: ${{ steps.ecr.outputs.repo }}
+        run: |
+          image="$REGISTRY/$REPO:$GITHUB_SHA"
+          docker buildx build --platform linux/amd64 --push --tag "$image" .
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      # 7. The team's database (FR-013a/b). Found → use it. Missing (first deploy) → the
+      #    db-provisioner creates it. It checks this repo's GitHub token itself and works out the team
+      #    from it; this workflow can't run database jobs or see any database password.
+      - name: Find or create the team's database
+        id: database
+        env:
+          TEAM: ${{ steps.team.outputs.team }}
+          PROVISIONER: ${{ vars.LAUNCHPAD_DB_PROVISIONER }}
+        run: |
+          set -euo pipefail
+          secret_id="launchpad/$PREFIX/$TEAM/database-url"
+          find_secret() {
+            aws secretsmanager describe-secret --secret-id "$secret_id" \
+              --query ARN --output text 2>/dev/null || true
+          }
+          arn=$(find_secret)
+          if [ -n "$arn" ] && [ "$arn" != "None" ]; then
+            echo "Found your team's database."
+          else
+            if [ -z "$PROVISIONER" ]; then
+              echo "::error::Your team's database isn't set up yet. Ask a host to run: db create $TEAM"
+              exit 1
+            fi
+            echo "Creating your team's database (first deploy only, about a minute)…"
+            payload=$(mktemp)
+            result=$(mktemp)
+            # The token goes straight into a file, never onto a command line or into the log.
+            curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=launchpad-db-provision" \
+              | jq '{idToken: .value}' > "$payload"
+            echo "::add-mask::$(jq -r .idToken "$payload")"
+            failed="Couldn't create your team's database just now. Run the deploy again, or ask a host."
+            if ! aws lambda invoke --function-name "$PROVISIONER" \
+                --cli-binary-format raw-in-base64-out --cli-read-timeout 300 \
+                --payload "file://$payload" "$result" >/dev/null; then
+              rm -f "$payload"
+              echo "::error::$failed"
+              exit 1
+            fi
+            rm -f "$payload"
+            status=$(jq -r '.status // "failed"' "$result")
+            message=$(jq -r --arg failed "$failed" '.message // $failed' "$result")
+            case "$status" in
+              created | exists) echo "$message" ;;
+              *)
+                echo "::error::$message"
+                exit 1
+                ;;
+            esac
+            arn=$(find_secret)
+            if [ -z "$arn" ] || [ "$arn" = "None" ]; then
+              echo "::error::$failed"
+              exit 1
+            fi
+          fi
+          echo "secret_arn=$arn" >> "$GITHUB_OUTPUT"
+
+      # 8. Create or update this team's app (one container, small fixed size) and wait for it.
+      - name: Deploy the app
+        id: deploy
+        env:
+          TEAM: ${{ steps.team.outputs.team }}
+          SERVICE: ${{ steps.team.outputs.service }}
+          IMAGE: ${{ steps.image.outputs.image }}
+          DB_SECRET: ${{ steps.database.outputs.secret_arn }}
+          EVENT_TAG: ${{ vars.LAUNCHPAD_EVENT_TAG }}
+          EXECUTION_ROLE: ${{ vars.LAUNCHPAD_EXECUTION_ROLE_ARN }}
+          INFRA_ROLE: ${{ vars.LAUNCHPAD_INFRA_ROLE_ARN }}
+          APPS_SG: ${{ vars.LAUNCHPAD_APPS_SG }}
+          SUBNETS: ${{ vars.LAUNCHPAD_SUBNETS }}
+        run: |
+          set -euo pipefail
+          account=$(aws sts get-caller-identity --query Account --output text)
+          service_arn="arn:aws:ecs:$AWS_REGION:$account:service/$CLUSTER/$SERVICE"
+          log_group="/launchpad/$PREFIX/$TEAM"
+          echo "log_group=$log_group" >> "$GITHUB_OUTPUT"
+
+          if ! aws logs describe-log-groups --log-group-name-prefix "$log_group" \
+              --query "logGroups[?logGroupName=='$log_group'] | length(@)" --output text | grep -q '^1$'; then
+            aws logs create-log-group --log-group-name "$log_group" --tags "${EVENT_TAG%%=*}=${EVENT_TAG#*=}"
+            aws logs put-retention-policy --log-group-name "$log_group" --retention-in-days 7
+          fi
+
+          env_json=$(jq -n '[{name: "PORT", value: "8080"}]')
+          container=$(jq -n \
+            --arg image "$IMAGE" --arg lg "$log_group" --argjson env "$env_json" --arg db "$DB_SECRET" \
+            '{image: $image, containerPort: 8080, environment: $env,
+              secrets: [{name: "DATABASE_URL", valueFrom: $db}],
+              awsLogsConfiguration: {logGroup: $lg, logStreamPrefix: "app"}}')
+
+          # Express defaults to a cautious canary rollout (~10 min per redeploy). Hackathon teams
+          # redeploy often, so keep canary but drop the waiting periods (~4 min per redeploy).
+          fast_rollout() {
+            aws ecs update-service --cluster "$CLUSTER" --service "$SERVICE" --deployment-configuration \
+              '{"strategy":"CANARY","bakeTimeInMinutes":0,"canaryConfiguration":{"canaryPercent":100.0,"canaryBakeTimeInMinutes":0},"maximumPercent":200,"minimumHealthyPercent":100,"deploymentCircuitBreaker":{"enable":true,"rollback":true}}' \
+              >/dev/null || echo "::warning::Couldn't speed up rollouts; redeploys may take ~10 minutes."
+          }
+
+          if aws ecs describe-express-gateway-service --service-arn "$service_arn" >/dev/null 2>&1; then
+            echo "Updating $SERVICE"
+            fast_rollout
+            aws ecs update-express-gateway-service --service-arn "$service_arn" \
+              --primary-container "$container" >/dev/null
+          else
+            echo "Creating $SERVICE (first deploy takes a few extra minutes)"
+            network=$(jq -n --arg sg "$APPS_SG" --arg subnets "$SUBNETS" \
+              '{securityGroups: [$sg], subnets: ($subnets | split(","))}')
+            tags=$(jq -n --arg k "${EVENT_TAG%%=*}" --arg v "${EVENT_TAG#*=}" '[{key: $k, value: $v}]')
+            aws ecs create-express-gateway-service \
+              --cluster "$CLUSTER" --service-name "$SERVICE" \
+              --primary-container "$container" \
+              --execution-role-arn "$EXECUTION_ROLE" --infrastructure-role-arn "$INFRA_ROLE" \
+              --cpu 256 --memory 512 --health-check-path / \
+              --scaling-target '{"minTaskCount": 1, "maxTaskCount": 1}' \
+              --network-configuration "$network" --tags "$tags" >/dev/null
+            fast_rollout
+          fi
+
+          echo "Waiting for the app to be healthy (up to 10 minutes)…"
+          if ! timeout 600 aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"; then
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+          url=$(aws ecs describe-express-gateway-service --service-arn "$service_arn" \
+            --query 'service.activeConfigurations[0].ingressPaths[0].endpoint' --output text)
+          case "$url" in http*) ;; *) url="https://$url" ;; esac
+          url="${url%/}/"
+          for _ in $(seq 1 36); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$url" || echo 000)
+            [ "$code" = "200" ] && break
+            sleep 5
+          done
+          if [ "$code" != "200" ]; then
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+            echo "Your app's URL answered $code instead of 200."
+            exit 1
+          fi
+
+          aws ssm put-parameter --name "/launchpad/$PREFIX/$TEAM/last-image" \
+            --type String --overwrite --value "$IMAGE" >/dev/null
+          echo "healthy=true" >> "$GITHUB_OUTPUT"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # 9. Tell the team where their app is, or why it didn't start.
+      - name: Summary
+        id: summary
+        if: always() && steps.image.outcome == 'success'
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          HEALTHY: ${{ steps.deploy.outputs.healthy }}
+          LOG_GROUP: ${{ steps.deploy.outputs.log_group }}
+          TEAM: ${{ steps.team.outputs.team }}
+        run: |
+          scoreboard=$(jq -r '.scoreboardUrl // empty' .launchpad/manifest.json)
+          logs_link=""
+          [ -n "$scoreboard" ] && logs_link="${scoreboard%/}/api/teams/$TEAM/logs"
+
+          if [ "$HEALTHY" = "true" ] && [ -n "$URL" ]; then
+            sudo apt-get install -y -qq qrencode >/dev/null 2>&1 || true
+            echo "LAUNCHPAD_URL=$URL"
+            echo "url=$URL" >> "$GITHUB_OUTPUT"
+            {
+              echo "## ⭐ Your app is live"
+              echo
+              echo "**[$URL]($URL)**"
+              echo
+              if command -v qrencode >/dev/null; then
+                echo '```'
+                qrencode -t UTF8 -m 1 "$URL"
+                echo '```'
+              fi
+              echo "Commit \`${GITHUB_SHA:0:7}\`"
+              [ -n "$logs_link" ] && echo "· [Logs]($logs_link) (public: never print secrets)"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          {
+            echo "## ✗ Your app didn't start"
+            echo
+            echo "Is it listening on \$PORT (8080)? Your previous version, if any, is still running."
+            echo
+            echo "Last 40 log lines:"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$LOG_GROUP" ]; then
+            aws logs filter-log-events --log-group-name "$LOG_GROUP" \
+              --start-time $(( ($(date +%s) - 900) * 1000 )) \
+              --query 'events[-40:].message' --output text 2>/dev/null \
+              | tr '\t' '\n' | tee -a "$GITHUB_STEP_SUMMARY" || true
+          fi
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Your app didn't start: is it listening on \$PORT?"
+          exit 1
