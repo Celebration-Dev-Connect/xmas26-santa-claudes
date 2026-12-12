@@ -1,0 +1,29 @@
+<html>
+    <head>
+        <script type="importmap">
+          {
+            "imports": {
+              "socket.io-client": "https://cdn.socket.io/4.8.4/socket.io.esm.min.js"
+            }
+          }
+        </script>
+
+        <script type="module">
+          import { io } from "socket.io-client";
+
+          const socket = io("ws://127.0.0.1:5000", {
+
+            reconnectionDelayMax: 10000,
+            auth: {
+              token: "123"
+            },
+            query: {
+              "my-key": "my-value"
+            }
+          });
+        </script>
+    </head>
+    <body>
+
+    </body>
+</html>
