@@ -200,7 +200,11 @@
   <script type="module">
     import { io } from "socket.io-client";
 
-    const socket = io({ reconnectionDelayMax: 10000 });
+    const socket = io("https://valley-quotable-favorable.ngrok-free.dev", {
+      reconnectionDelayMax: 10000,
+      // Without this, ngrok's free tier answers the polling requests with its "you are about to visit" page.
+      extraHeaders: { "ngrok-skip-browser-warning": "true" },
+    });
     const button = document.getElementById("pull");
 
     socket.on("connect", () => button.classList.remove("disconnected"));
