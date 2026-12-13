@@ -270,7 +270,7 @@
       reconnectionDelayMax: 10000,
       extraHeaders: { "ngrok-skip-browser-warning": "true" },
     });
-    socket.on("connect", () => { $("status").textContent = `live · bakers join at ${SERVER}/cookies`; $("status").classList.remove("off"); });
+    socket.on("connect", () => { $("status").textContent = ""; $("status").classList.remove("off"); });
     socket.on("disconnect", () => { $("status").textContent = "lost the North Pole, reconnecting…"; $("status").classList.add("off"); });
 
     let phase = "waiting", plates = 0, roundSeconds = 90, endsAt = null, lastSecond = null, latest = null;

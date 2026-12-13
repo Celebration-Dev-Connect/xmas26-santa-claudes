@@ -419,6 +419,15 @@
 
             socket.on("connect", () => button.classList.remove("disconnected"));
             socket.on("disconnect", () => button.classList.add("disconnected"));
+            // Admin rebalance: the server deals us a new team, then drops us; we reconnect onto it.
+            let shuffled = false;
+            socket.on("rebalance", ({ team }) => {
+                sessionStorage.setItem("team", team);
+                shuffled = true;
+            });
+            socket.on("disconnect", (reason) => {
+                if (reason === "io server disconnect") socket.connect();
+            });
             // team_info.team: 0 = red (Team Santa), 1 = green (Team Elf)
             const TEAMS = [
                 { cls: "team-red", name: "Team Santa", emoji: "🎅" },
@@ -446,7 +455,8 @@
                 document.getElementById("teamBadge").textContent = `${t.emoji} You're on ${t.name}`;
                 button.setAttribute("aria-label", `Pull for ${t.name}`);
                 // Only celebrate a fresh assignment, not a refresh or reconnect onto the same team.
-                if (isNew) shout(`${t.name.toUpperCase()}!`);
+                if (isNew || shuffled) shout(`${t.name.toUpperCase()}!`);
+                shuffled = false;
             });
 
             const BURSTS = ["❄️", "⭐", "🎄", "🎁", "✨", "🔔"];

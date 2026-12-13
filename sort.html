@@ -85,7 +85,22 @@
     .gift.away { animation: none; transition: transform 300ms cubic-bezier(.5,0,.9,.4), opacity 300ms; }
 
     /* Houses to tap */
-    .houses { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; }
+    .houses { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; }
+
+    /* Wrong house: a short cooldown over the houses, so it's clear why taps don't count */
+    .cooldown {
+      position: absolute; inset: 0; z-index: 2; display: none;
+      flex-direction: column; align-items: center; justify-content: center; gap: .6vh;
+      border-radius: 18px; text-align: center; pointer-events: none;
+      background: rgba(60, 6, 8, .72); box-shadow: inset 0 0 0 3px #ff6b6b, 0 0 30px rgba(212,36,38,.5);
+    }
+    body.locked .cooldown { display: flex; animation: cool-in 180ms ease-out; }
+    @keyframes cool-in { from { opacity: 0; transform: scale(1.08); } }
+    .cooldown .title { font-size: clamp(1.6rem, 8vw, 2.6rem); line-height: 1; color: #ffd0d0; text-shadow: 0 3px 0 rgba(0,0,0,.5); }
+    .cooldown .bar { width: 60%; height: 8px; border-radius: 4px; background: rgba(255,255,255,.2); overflow: hidden; margin-top: .4vh; }
+    .cooldown .bar i { display: block; height: 100%; width: 100%; background: #ff8a8a; transform-origin: left; }
+    .cooldown.nudge { animation: nudge 300ms linear; }
+    @keyframes nudge { 25%, 75% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
     .house {
       position: relative; border: 0; padding: 1.2vh 0 .6vh; cursor: pointer;
       border-radius: 18px; color: var(--snow); font: inherit;
@@ -149,7 +164,12 @@
     </div>
     <div class="note" id="note">Which house gets this gift?</div>
     <div class="stage"><div class="gift" id="gift" aria-live="polite"></div></div>
-    <div class="houses" id="houses"></div>
+    <div class="houses" id="houses">
+      <div class="cooldown" id="cooldown" role="status" aria-live="assertive">
+        <div class="title">Cooldown</div>
+        <div class="bar"><i id="coolBar"></i></div>
+      </div>
+    </div>
   </div>
 
   <div class="over" role="dialog" aria-live="assertive">
@@ -245,6 +265,10 @@
 
     socket.on("connect", () => { document.body.classList.remove("off"); waiting = false; });
     socket.on("disconnect", () => document.body.classList.add("off"));
+    // Admin rebalance: the server deals us a new team, then drops us; we reconnect onto it.
+    let shuffled = false;
+    socket.on("rebalance", ({ team }) => { sessionStorage.setItem("sort-team", team); shuffled = true; });
+    socket.on("disconnect", (reason) => { if (reason === "io server disconnect") socket.connect(); });
 
     socket.on("team_info", ({ team }) => {
       const isNew = sessionStorage.getItem("sort-team") !== String(team);
@@ -253,7 +277,8 @@
       document.body.classList.remove(...TEAMS.map((x) => x.cls));
       document.body.classList.add(t.cls);
       $("badge").textContent = `${t.emoji} ${t.name}`;
-      if (isNew) shout(`${t.name.toUpperCase()}!`);
+      if (isNew || shuffled) shout(`${t.name.toUpperCase()}!`);
+      shuffled = false;
     });
 
     socket.on("gift", ({ gift: g }) => showGift(g));
@@ -265,7 +290,13 @@
       waiting = false;
       lockedUntil = performance.now() + locked * 1000;
       document.body.classList.add("locked");
-      setTimeout(() => document.body.classList.remove("locked"), locked * 1000);
+      const tickCooldown = () => {
+        const left = Math.max(0, lockedUntil - performance.now());
+        $("coolBar").style.transform = `scaleX(${left / (locked * 1000)})`;
+        if (left > 0) requestAnimationFrame(tickCooldown);
+        else document.body.classList.remove("locked");
+      };
+      tickCooldown();
     });
 
     socket.on("round", (r) => {
@@ -306,7 +337,14 @@
     function tap(house, btn) {
       btn.classList.add("pressed");
       setTimeout(() => btn.classList.remove("pressed"), 120);
-      if (!socket.connected || waiting || gift === null || phase !== "running" || performance.now() < lockedUntil) return;
+      if (performance.now() < lockedUntil) {
+        // Still frozen: shake the cooldown so it's obvious why nothing happened.
+        const c = $("cooldown");
+        c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge");
+        navigator.vibrate?.(15);
+        return;
+      }
+      if (!socket.connected || waiting || gift === null || phase !== "running") return;
       waiting = true;
       socket.emit("deliver", { house });
 

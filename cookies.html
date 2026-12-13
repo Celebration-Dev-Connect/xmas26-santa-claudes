@@ -222,8 +222,8 @@
       hot: "Waiting for cookies from the oven 🔥",
     };
     // Must match COOKIE_MIN_SECONDS on the server, or a too-quick finish is ignored.
-    const MIN_SECONDS = { mix: 7.5, chips: 0.8, sheet: 0.8, plate: 0.8 };
-    const STIR_MS = 8000;     // time spent stirring in circles to mix a bowl
+    const MIN_SECONDS = { mix: 3.5, chips: 0.8, sheet: 0.8, plate: 0.8 };
+    const STIR_MS = 4000;     // time spent stirring in circles to mix a bowl
     const CHIPS_PER_COOKIE = 6;
 
     // ---- Connection ----
@@ -245,6 +245,10 @@
 
     socket.on("connect", () => document.body.classList.remove("off"));
     socket.on("disconnect", () => { document.body.classList.add("off"); job = null; });
+    // Admin rebalance: the server deals us a new station, then drops us; we reconnect onto it.
+    let shuffled = false;
+    socket.on("rebalance", ({ team }) => { sessionStorage.setItem("cookie-station", team); shuffled = true; });
+    socket.on("disconnect", (reason) => { if (reason === "io server disconnect") socket.connect(); });
 
     socket.on("station", ({ station: st }) => {
       const isNew = sessionStorage.getItem("cookie-station") !== st;
@@ -253,7 +257,8 @@
       const s = STATIONS[st];
       document.documentElement.style.setProperty("--c", s.color);
       $("badge").textContent = `${s.face} ${s.name}`;
-      if (isNew) shout(s.name.toUpperCase() + "!");
+      if (isNew || shuffled) shout(s.name.toUpperCase() + "!");
+      shuffled = false;
       renderIdle();
     });
 
