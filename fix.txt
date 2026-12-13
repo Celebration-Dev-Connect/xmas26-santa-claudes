@@ -11,11 +11,13 @@ Tug of war:
 
 Present sorting:
     - Remove exclamations?
-    - Cooldown longer
-    - Show a code for most presents player on winning team, both on host screen and 
+    - Show a code for most presents player on winning team, both on host screen and
       player screen
     - There should also be an elf in the back of the sleigh shooting presents, match to
       the team
 
 Cookie factory:
-    - 
+    - Figure out numbers
+    - Cookie sheeting has to animate down into the oven
+    - Sometimes duplicate connections?
+    - Cookie sheets should not be a fried egg instead 🍪
