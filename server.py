@@ -18,7 +18,9 @@ CHANGED = True  # set when the host screen needs a fresh copy of the numbers
 # The admin screen starts a round; it lasts ROUND_SECONDS. Clicks before the start are ignored.
 ROUND_SECONDS = int(os.environ.get("ROUND_SECONDS", 60))
 ROUND_ENDS_AT = None  # time.monotonic() when the clock runs out; None until the admin starts the round
-WINNER = None  # "red" | "green" | "tie" once the clock runs out
+WINNER = None  # "red" | "green" | "tie" once the clock runs out or the rope is pulled all the way
+# A team this many clicks ahead has pulled the rope all the way to their side and wins on the spot.
+TUG_MARGIN = int(os.environ.get("TUG_MARGIN", 150))
 
 # Set ADMIN_KEY to require /admin?key=... before anyone can start games. Unset, the admin screen is open.
 ADMIN_KEY = os.environ.get("ADMIN_KEY")
@@ -71,6 +73,7 @@ def state():
         "green": CLICKS_GREEN,
         "players": {"red": len(PLAYERS_RED), "green": len(PLAYERS_GREEN)},
         "seconds": ROUND_SECONDS,
+        "margin": TUG_MARGIN,
         # Seconds left, or None if the round hasn't started. Hosts run their own countdown from this.
         "remaining": None
         if ROUND_ENDS_AT is None
@@ -169,6 +172,16 @@ async def click(sid):
 
     PLAYER_CLICKS[sid] += 1
 
+    await end_round_if_rope_is_pulled()
+
+
+async def end_round_if_rope_is_pulled():
+    global WINNER, CHANGED
+    if WINNER is None and abs(CLICKS_RED - CLICKS_GREEN) >= TUG_MARGIN:
+        WINNER = "red" if CLICKS_RED > CLICKS_GREEN else "green"
+        CHANGED = True
+        await sio.emit("round", tug_round())
+
 
 @sio.event
 async def start(sid):
@@ -178,6 +191,25 @@ async def start(sid):
         ROUND_ENDS_AT = time.monotonic() + ROUND_SECONDS
         CHANGED = True
         await sio.emit("round", tug_round())
+
+
+async def rebalance_players(sids, namespace, teams):
+    """Shuffle the players and deal them out across `teams` in turn, so the teams come out even
+    and nobody keeps their old team just because of the order they reconnect in.
+    Each player is told their new team, then dropped; their page reconnects straight onto it."""
+    sids = list(sids)
+    random.shuffle(sids)
+    for i, sid in enumerate(sids):
+        await sio.emit("rebalance", {"team": teams[i % len(teams)]}, to=sid, namespace=namespace)
+    for sid in sids:
+        await sio.disconnect(sid, namespace=namespace)
+
+
+@sio.event
+async def rebalance(sid):
+    """The admin evens out the tug of war teams."""
+    if "admins" in sio.rooms(sid):
+        await rebalance_players(PLAYERS_RED + PLAYERS_GREEN, "/", [0, 1])
 
 
 @sio.event
@@ -226,7 +258,7 @@ SORT_NS = "/sort"
 SORT_HOUSES = 4  # gift kind N belongs in house N (0 red square, 1 blue circle, 2 green triangle, 3 gold star)
 SORT_ROUND_SECONDS = int(os.environ.get("SORT_ROUND_SECONDS", 60))
 SORT_WRONG_LOCK_SECONDS = (
-    1.0  # a wrong house freezes that player briefly, so tapping every house doesn't pay
+    2.0 # a wrong house freezes that player briefly, so tapping every house doesn't pay
 )
 
 SORT_SCORE_RED = 0
@@ -385,6 +417,13 @@ async def sort_start(sid):
         await sio.emit("round", sort_round(), namespace=SORT_NS)
 
 
+@sio.on("rebalance", namespace=SORT_NS)
+async def sort_rebalance(sid):
+    """The admin evens out the gift sorting teams."""
+    if "sort-admins" in sio.rooms(sid, namespace=SORT_NS):
+        await rebalance_players(SORT_PLAYERS_RED + SORT_PLAYERS_GREEN, SORT_NS, [0, 1])
+
+
 @sio.on("reset", namespace=SORT_NS)
 async def sort_reset(sid):
     """A sort host or the admin clears the scores and goes back to the join screen."""
@@ -465,11 +504,11 @@ COOKIE_CHIPPED_PER_DOUGH = (
 COOKIE_OVEN_SECONDS = 4
 # Jobs finished faster than this are ignored, so a player can't skip the gesture.
 COOKIE_MIN_SECONDS = {
-    "mix": 7.5,
+    "mix": 3.5,
     "chips": 0.8,
     "sheet": 0.8,
     "plate": 0.8,
-}  # mixing is about 8s of stirring
+}  # mixing is about 4s of stirring
 COOKIE_ROUND_SECONDS = int(os.environ.get("COOKIE_ROUND_SECONDS", 90))
 
 COOKIE_STATION_OF = {}  # sid -> station
@@ -671,6 +710,13 @@ async def cookie_start(sid):
     await sio.emit("round", cookie_round(), namespace=COOKIE_NS)
     for player in list(COOKIE_STATION_OF):
         await cookie_give_job(player)
+
+
+@sio.on("rebalance", namespace=COOKIE_NS)
+async def cookie_rebalance(sid):
+    """The admin spreads the bakers evenly across the four stations."""
+    if "cookie-admins" in sio.rooms(sid, namespace=COOKIE_NS):
+        await rebalance_players(COOKIE_STATION_OF, COOKIE_NS, COOKIE_STATIONS)
 
 
 @sio.on("reset", namespace=COOKIE_NS)

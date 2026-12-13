@@ -80,7 +80,7 @@ class GamesTest(unittest.TestCase):
         self.assertIn("done", handlers["/cookies"], "the cookie factory needs a done handler")
         for namespace in ("/", "/sort", "/cookies"):
             with self.subTest(namespace=namespace):
-                for event in ("connect", "disconnect", "start", "reset"):
+                for event in ("connect", "disconnect", "start", "reset", "rebalance"):
                     self.assertIn(event, handlers[namespace])
 
     def test_host_pages_show_the_join_screen(self):
@@ -99,6 +99,7 @@ class GamesTest(unittest.TestCase):
         self.assertEqual(content_type, "text/html")
         self.assertIn('role: "admin"', body)
         self.assertIn('socket.emit("start")', body)
+        self.assertIn('socket.emit("rebalance")', body)
         for name, game in GAMES.items():
             with self.subTest(game=name):
                 self.assertIn(f'host: "{game["host"]}"', body)

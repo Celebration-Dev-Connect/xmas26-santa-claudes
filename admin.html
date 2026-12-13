@@ -67,7 +67,7 @@
       transition: transform 60ms, box-shadow 60ms, opacity 150ms;
     }
     button.start { background: var(--green); box-shadow: 0 6px 0 var(--green-dark), 0 0 0 3px var(--gold); }
-    button.reset { background: rgba(255,255,255,.14); box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+    button.reset, button.rebalance { background: rgba(255,255,255,.14); box-shadow: 0 6px 0 rgba(0,0,0,.4); }
     button:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0,0,0,.4); }
     button:disabled { opacity: .35; cursor: not-allowed; }
     button:focus-visible { outline: 3px dashed var(--gold); outline-offset: 4px; }
@@ -131,6 +131,7 @@
         <div class="actions">
           <button class="start" disabled>▶ Start game</button>
           <button class="reset" disabled>↺ Back to join screen</button>
+          <button class="rebalance" disabled>⚖️ Rebalance teams</button>
         </div>
         <div class="links">
           <a target="_blank" rel="noopener" href="${game.host}${keep}">Open host screen ↗</a>
@@ -141,7 +142,7 @@
 
       const $ = (sel) => card.querySelector(sel);
       const set = (k, v) => { $(`[data-k="${k}"]`).textContent = v; };
-      const startBtn = $(".start"), resetBtn = $(".reset"), phaseEl = $(".phase");
+      const startBtn = $(".start"), resetBtn = $(".reset"), rebalanceBtn = $(".rebalance"), phaseEl = $(".phase");
       let latest = null, endsAt = null;
 
       const socket = io(`${SERVER}${game.ns}`, {
@@ -172,6 +173,7 @@
         const phase = latest?.phase;
         startBtn.disabled = !live || phase !== "waiting";
         resetBtn.disabled = !live || phase === "waiting";
+        rebalanceBtn.disabled = !live || Object.values(latest?.players ?? {}).every((n) => n === 0);
         if (!live) return;
         phaseEl.className = `phase ${phase}`;
         if (phase === "waiting") {
@@ -186,6 +188,12 @@
       setInterval(render, 250);
 
       startBtn.addEventListener("click", () => socket.emit("start"));
+      rebalanceBtn.addEventListener("click", () => {
+        const title = game.name.replace(/^\S+ /, "");
+        const warn = latest?.phase === "running" ? " The game is running, so players lose a moment while they reconnect." : "";
+        if (!confirm(`Reconnect everyone in ${title} on evenly sized teams?${warn}`)) return;
+        socket.emit("rebalance");
+      });
       resetBtn.addEventListener("click", () => {
         if (latest?.phase === "running" && !confirm(`${game.name.replace(/^\S+ /, "")} is still running. Stop it and clear the scores?`)) return;
         socket.emit("reset");
