@@ -23,5 +23,5 @@ Once the server is running, you can access the admin panel at the `/admin` endpo
 Alternatively you can access the games with the following endpoints:
 - Tug of war: `/rope`
 - Present sorting: `/sort`
-- Cookie factory: `/cookies`
+- Cookie factory: `/cookie`
 - **To access the public host screens, add `/host` to one of those endpoints (ex. `/rope/host`)**
