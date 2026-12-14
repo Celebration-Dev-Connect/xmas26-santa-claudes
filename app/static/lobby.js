@@ -57,24 +57,34 @@ const CSS = `
 
 const MAX_FACES = 24;
 const TWO_TEAMS = [
-  { id: "red", name: "Team Santa", face: "🎅", color: "#d42426" },
-  { id: "green", name: "Team Elf", face: "🧝", color: "#1f9d55" },
+	{
+		id: "red",
+		name: "Team Santa",
+		face: "🎅",
+		color: "#d42426",
+	},
+	{
+		id: "green",
+		name: "Team Elf",
+		face: "🧝",
+		color: "#1f9d55",
+	},
 ];
 
 export function createLobby({ title, joinUrl, teams = TWO_TEAMS }) {
-  const style = document.createElement("style");
-  style.textContent = CSS;
-  document.head.appendChild(style);
+	const style = document.createElement("style");
+	style.textContent = CSS;
+	document.head.appendChild(style);
 
-  const qr = qrcode(0, "M");
-  qr.addData(joinUrl);
-  qr.make();
+	const qr = qrcode(0, "M");
+	qr.addData(joinUrl);
+	qr.make();
 
-  const el = document.createElement("div");
-  el.className = "lobby";
-  el.setAttribute("role", "dialog");
-  el.setAttribute("aria-label", `Join ${title}`);
-  el.innerHTML = `
+	const el = document.createElement("div");
+	el.className = "lobby";
+	el.setAttribute("role", "dialog");
+	el.setAttribute("aria-label", `Join ${title}`);
+	el.innerHTML = `
     <div class="qr-card">
       <div class="qr">${qr.createSvgTag({ cellSize: 8, margin: 1, scalable: true })}</div>
       <div class="scan">📱 Scan to join!</div>
@@ -85,61 +95,62 @@ export function createLobby({ title, joinUrl, teams = TWO_TEAMS }) {
       <div class="teams"></div>
       <div class="waiting">Waiting for the host to start…</div>
     </div>`;
-  el.querySelector("h2").textContent = title;
-  el.classList.toggle("many", teams.length > 2);
-  for (const team of teams) {
-    const box = document.createElement("div");
-    box.className = "team";
-    box.dataset.team = team.id;
-    box.style.setProperty("--c", team.color);
-    box.innerHTML = `<div class="name"></div><div class="count">0</div><div class="joined">joined</div><div class="crowd"></div>`;
-    box.querySelector(".name").textContent = `${team.face} ${team.name}`;
-    el.querySelector(".teams").appendChild(box);
-  }
-  el.querySelector(".url").textContent = joinUrl;
-  document.body.appendChild(el);
+	el.querySelector("h2").textContent = title;
+	el.classList.toggle("many", teams.length > 2);
+	for (const team of teams) {
+		const box = document.createElement("div");
+		box.className = "team";
+		box.dataset.team = team.id;
+		box.style.setProperty("--c", team.color);
+		box.innerHTML = `<div class="name"></div><div class="count">0</div><div class="joined">joined</div><div class="crowd"></div>`;
+		box.querySelector(".name").textContent = `${team.face} ${team.name}`;
+		el.querySelector(".teams").appendChild(box);
+	}
+	el.querySelector(".url").textContent = joinUrl;
+	document.body.appendChild(el);
 
-  const counts = Object.fromEntries(teams.map((t) => [t.id, 0]));
-  const FACE = Object.fromEntries(teams.map((t) => [t.id, t.face]));
+	const counts = Object.fromEntries(teams.map((t) => [t.id, 0]));
+	const FACE = Object.fromEntries(teams.map((t) => [t.id, t.face]));
 
-  function setTeam(team, n) {
-    const box = el.querySelector(`.team[data-team="${team}"]`);
-    const countEl = box.querySelector(".count");
-    if (n > counts[team]) {
-      countEl.classList.remove("bump");
-      void countEl.offsetWidth;
-      countEl.classList.add("bump");
-    }
-    countEl.textContent = n;
-    box.querySelector(".joined").textContent = n === 1 ? "player joined" : "players joined";
+	function setTeam(team, n) {
+		const box = el.querySelector(`.team[data-team="${team}"]`);
+		const countEl = box.querySelector(".count");
+		if (n > counts[team]) {
+			countEl.classList.remove("bump");
+			void countEl.offsetWidth;
+			countEl.classList.add("bump");
+		}
+		countEl.textContent = n;
+		box.querySelector(".joined").textContent =
+			n === 1 ? "player joined" : "players joined";
 
-    // One face per player; only new faces animate in.
-    const crowd = box.querySelector(".crowd");
-    const faces = Math.min(n, MAX_FACES);
-    crowd.querySelector(".more")?.remove();
-    while (crowd.children.length > faces) crowd.lastElementChild.remove();
-    while (crowd.children.length < faces) {
-      const face = document.createElement("span");
-      face.className = "face";
-      face.textContent = FACE[team];
-      crowd.appendChild(face);
-    }
-    if (n > MAX_FACES) {
-      const more = document.createElement("span");
-      more.className = "more";
-      more.textContent = ` +${n - MAX_FACES}`;
-      crowd.appendChild(more);
-    }
-    counts[team] = n;
-  }
+		// One face per player; only new faces animate in.
+		const crowd = box.querySelector(".crowd");
+		const faces = Math.min(n, MAX_FACES);
+		crowd.querySelector(".more")?.remove();
+		while (crowd.children.length > faces) crowd.lastElementChild.remove();
+		while (crowd.children.length < faces) {
+			const face = document.createElement("span");
+			face.className = "face";
+			face.textContent = FACE[team];
+			crowd.appendChild(face);
+		}
+		if (n > MAX_FACES) {
+			const more = document.createElement("span");
+			more.className = "more";
+			more.textContent = ` +${n - MAX_FACES}`;
+			crowd.appendChild(more);
+		}
+		counts[team] = n;
+	}
 
-  return {
-    // counts: { [team id]: number of players }
-    update(counts) {
-      for (const team of teams) setTeam(team.id, counts[team.id] ?? 0);
-    },
-    show(visible) {
-      el.classList.toggle("show", visible);
-    },
-  };
+	return {
+		// counts: { [team id]: number of players }
+		update(counts) {
+			for (const team of teams) setTeam(team.id, counts[team.id] ?? 0);
+		},
+		show(visible) {
+			el.classList.toggle("show", visible);
+		},
+	};
 }

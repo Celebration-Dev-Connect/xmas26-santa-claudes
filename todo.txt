@@ -1,12 +1,8 @@
 - Push to an actual server and link
 
 Tug of war:
-    - End if rope crosses the line and not just timed
     - Show a code for highest clicking player on winning team, both on host screen and
       player screen
-    - Screen should go black after like other games
-    - Hide join text at the bottom
-    - Remove time text
     - Remove exclamations?
 
 Present sorting:

@@ -18,9 +18,10 @@ Snowball fight (need to add this): Split the audience into two teams (or a free 
 
 Start the Python server with `python -m http.server` and the game server with `python ./server.py`.
 
-Once the server is running, you can access the admin panel at the `/admin` endpoint. From there you can start games, manage players, and access the public host screen.
+Once the server is running, you can access the admin panel at the root or `/admin` endpoint. From there you can start games, manage players, and access the public host screen.
 
 Alternatively you can access the games with the following endpoints:
+
 - Tug of war: `/rope`
 - Present sorting: `/sort`
 - Cookie factory: `/cookie`
