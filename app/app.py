@@ -29,7 +29,7 @@ async def not_found(request, handler):
     try:
         return await handler(request)
     except web.HTTPNotFound:
-        async with await anyio.open_file("404.html") as f:
+        async with await anyio.open_file("app/server/404.html") as f:
             return web.Response(
                 text=await f.read(), content_type="text/html", status=404
             )
