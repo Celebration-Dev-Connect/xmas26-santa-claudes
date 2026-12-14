@@ -1,0 +1,385 @@
+:root {
+    --red: #d42426;
+    --red-dark: #8f1416;
+    --green: #146b3a;
+    --gold: #f8b229;
+    --snow: #fffdf7;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse at top,
+            #12324a 0%,
+            #07131f 70%);
+    font-family: "Mountains of Christmas", Georgia, serif;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    display: grid;
+    place-items: center;
+}
+
+#snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+.pull {
+    position: relative;
+    width: min(78vw, 78vh);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    color: var(--snow);
+    font: inherit;
+    font-size: clamp(2.2rem, 11vmin, 6rem);
+    line-height: 1;
+    text-shadow:
+        0 4px 0 var(--red-dark),
+        0 0 24px rgba(255, 255, 255, 0.35);
+    background:
+        radial-gradient(circle at 32% 28%,
+            rgba(255, 255, 255, 0.55) 0 6%,
+            transparent 22%),
+        repeating-linear-gradient(45deg,
+            var(--red) 0 7%,
+            var(--snow) 7% 9%,
+            var(--red) 9% 16%),
+        var(--red);
+    box-shadow:
+        inset 0 -18px 0 rgba(0, 0, 0, 0.25),
+        inset 0 0 0 clamp(8px, 2.4vmin, 18px) var(--green),
+        inset 0 0 0 clamp(12px, 3.4vmin, 26px) var(--gold),
+        0 18px 0 var(--red-dark),
+        0 24px 50px rgba(0, 0, 0, 0.6),
+        0 0 80px rgba(248, 178, 41, 0.25);
+    transition:
+        transform 60ms ease-out,
+        box-shadow 60ms ease-out;
+    animation: breathe 2.4s ease-in-out infinite;
+}
+
+.pull:focus-visible {
+    outline: 4px dashed var(--gold);
+    outline-offset: 12px;
+}
+
+.pull.pressed {
+    animation: none;
+    transform: translateY(14px) scale(0.97);
+    box-shadow:
+        inset 0 -8px 0 rgba(0, 0, 0, 0.25),
+        inset 0 0 0 clamp(8px, 2.4vmin, 18px) var(--green),
+        inset 0 0 0 clamp(12px, 3.4vmin, 26px) var(--gold),
+        0 4px 0 var(--red-dark),
+        0 8px 20px rgba(0, 0, 0, 0.6),
+        0 0 120px rgba(248, 178, 41, 0.55);
+}
+
+.pull .label {
+    display: inline-block;
+    padding: 0.15em 0.45em 0.25em;
+    border-radius: 0.4em;
+    background: rgba(143, 20, 22, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.pull .bow {
+    position: absolute;
+    top: -0.35em;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.4em;
+    text-shadow: none;
+    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.4));
+}
+
+/* Team Elf: the button's colours are var-driven, so swap them. */
+body.team-green .pull {
+    --red: #1f9d55;
+    --red-dark: #0c4d28;
+    --green: #d42426;
+}
+
+body.team-green .pull .label {
+    background: rgba(12, 77, 40, 0.6);
+}
+
+.team-badge {
+    position: fixed;
+    left: 50%;
+    bottom: max(4vh, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 0.2em 0.9em 0.3em;
+    border-radius: 999px;
+    white-space: nowrap;
+    pointer-events: none;
+    color: var(--snow);
+    font-size: clamp(1.4rem, 6vmin, 2.6rem);
+    background: rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0 0 3px var(--gold);
+    transition: background 300ms;
+}
+
+body.team-red .team-badge {
+    background: #d42426;
+    box-shadow: 0 6px 0 #8f1416, 0 0 0 3px var(--gold), 0 0 30px rgba(212, 36, 38, 0.6);
+}
+
+body.team-green .team-badge {
+    background: #1f9d55;
+    box-shadow: 0 6px 0 #0c4d28, 0 0 0 3px var(--gold), 0 0 30px rgba(31, 157, 85, 0.6);
+}
+
+body:not(.team-red):not(.team-green) .team-badge {
+    opacity: 0.7;
+    font-size: clamp(1rem, 4vmin, 1.6rem);
+}
+
+/* Before the admin starts, and after the buzzer, the button rests. */
+body.waiting .pull,
+body.over .pull {
+    filter: grayscale(0.7) brightness(0.75);
+    animation: none;
+}
+
+.round-note {
+    position: fixed;
+    left: 50%;
+    top: 9vh;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    pointer-events: none;
+    color: var(--gold);
+    font-size: clamp(1.3rem, 6vmin, 2.4rem);
+    text-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+    display: none;
+}
+
+body.waiting .round-note,
+body.over .round-note {
+    display: block;
+}
+
+.pull.disconnected {
+    filter: grayscale(0.8) brightness(0.7);
+    cursor: progress;
+}
+
+@keyframes breathe {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.025);
+    }
+}
+
+.burst {
+    position: fixed;
+    pointer-events: none;
+    font-size: 2rem;
+    animation: fly 700ms ease-out forwards;
+}
+
+@keyframes fly {
+    from {
+        transform: translate(-50%, -50%) scale(1) rotate(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(calc(-50% + var(--dx)),
+                calc(-50% + var(--dy))) scale(0.4) rotate(var(--rot));
+        opacity: 0;
+    }
+}
+
+/* String lights along the top */
+.lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    margin: 0;
+    padding: 0 2vw;
+    list-style: none;
+    pointer-events: none;
+    border-top: 3px solid #1b2a1b;
+}
+
+.lights li {
+    width: 14px;
+    height: 24px;
+    margin-top: 10px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 4px 22px 4px var(--c);
+    animation: twinkle 1.4s ease-in-out infinite alternate;
+    animation-delay: var(--d);
+}
+
+.lights li::before {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 7px;
+    margin: -8px auto 0;
+    background: #2c3a2c;
+    border-radius: 2px;
+}
+
+.lights li:nth-child(odd) {
+    margin-top: 18px;
+}
+
+@keyframes twinkle {
+    to {
+        opacity: 0.25;
+        box-shadow: none;
+    }
+}
+
+body.hot .lights li {
+    animation-duration: 0.25s;
+}
+
+/* Combo heat: --heat goes 0..1 with your mash speed */
+.pull {
+    --heat: 0;
+}
+
+.pull::after {
+    content: "";
+    position: absolute;
+    inset: -6%;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+            transparent 58%,
+            rgba(248, 178, 41, calc(var(--heat) * 0.9)) 64%,
+            transparent 72%);
+    pointer-events: none;
+    transition: background 120ms;
+}
+
+.combo {
+    position: fixed;
+    top: 9vh;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--gold);
+    font-size: clamp(1.6rem, 7vmin, 3.5rem);
+    text-shadow:
+        0 3px 0 var(--red-dark),
+        0 0 20px rgba(248, 178, 41, 0.6);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms;
+    white-space: nowrap;
+}
+
+.combo.show {
+    opacity: 1;
+}
+
+.combo.bump {
+    animation: bump 160ms ease-out;
+}
+
+@keyframes bump {
+    50% {
+        transform: translateX(-50%) scale(1.25);
+    }
+}
+
+.shout {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    pointer-events: none;
+    color: var(--snow);
+    font-size: clamp(2.5rem, 14vmin, 8rem);
+    text-shadow:
+        0 5px 0 var(--green),
+        0 0 40px var(--gold);
+    white-space: nowrap;
+    animation: shout 1s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+    z-index: 2;
+}
+
+@keyframes shout {
+    0% {
+        transform: translate(-50%, -50%) scale(0.2) rotate(-12deg);
+        opacity: 0;
+    }
+
+    25% {
+        transform: translate(-50%, -50%) scale(1.1) rotate(4deg);
+        opacity: 1;
+    }
+
+    70% {
+        transform: translate(-50%, -60%) scale(1) rotate(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, -90%) scale(0.9);
+        opacity: 0;
+    }
+}
+
+body.shake {
+    animation: shake 120ms linear;
+}
+
+@keyframes shake {
+    25% {
+        transform: translate(-4px, 2px);
+    }
+
+    50% {
+        transform: translate(3px, -3px);
+    }
+
+    75% {
+        transform: translate(-2px, -2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pull {
+        animation: none;
+    }
+
+    .burst,
+    .shout {
+        display: none;
+    }
+
+    body.shake {
+        animation: none;
+    }
+
+    .lights li {
+        animation: none;
+    }
+}

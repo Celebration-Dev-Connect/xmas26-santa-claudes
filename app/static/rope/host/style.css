@@ -1,0 +1,637 @@
+:root {
+    --red: #d42426;
+    --red-dark: #8f1416;
+    --green: #1f9d55;
+    --green-dark: #0c4d28;
+    --gold: #f8b229;
+    --snow: #fffdf7;
+    --pos: 0;
+    /* -1 (red wins) .. 1 (green wins), set from JS */
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse at top, #12324a 0%, #07131f 70%);
+    color: var(--snow);
+    font-family: 'Mountains of Christmas', Georgia, serif;
+    user-select: none;
+}
+
+#snow,
+#confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+#confetti {
+    z-index: 5;
+}
+
+/* String lights */
+.lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    margin: 0;
+    padding: 0 2vw;
+    list-style: none;
+    border-top: 3px solid #1b2a1b;
+    pointer-events: none;
+}
+
+.lights li {
+    width: 14px;
+    height: 24px;
+    margin-top: 10px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 4px 22px 4px var(--c);
+    animation: twinkle 1.4s ease-in-out infinite alternate;
+    animation-delay: var(--d);
+}
+
+.lights li::before {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 7px;
+    margin: -8px auto 0;
+    background: #2c3a2c;
+    border-radius: 2px;
+}
+
+.lights li:nth-child(odd) {
+    margin-top: 18px;
+}
+
+@keyframes twinkle {
+    to {
+        opacity: .25;
+        box-shadow: none;
+    }
+}
+
+body.hot .lights li {
+    animation-duration: .2s;
+}
+
+.stage {
+    position: relative;
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+}
+
+h1 {
+    margin: 6vh 0 0;
+    text-align: center;
+    font-size: clamp(2.5rem, 7vw, 6rem);
+    line-height: 1;
+    text-shadow: 0 5px 0 var(--red-dark), 0 0 40px rgba(248, 178, 41, .5);
+}
+
+h1 .vs {
+    color: var(--gold);
+    font-size: .6em;
+    vertical-align: middle;
+}
+
+/* Scoreboard */
+.board {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 2vw;
+    padding: 2vh 5vw 0;
+}
+
+.team {
+    display: flex;
+    flex-direction: column;
+    gap: .2em;
+}
+
+.team.green {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.team .name {
+    font-size: clamp(1.6rem, 3.6vw, 3rem);
+}
+
+.team.red .name {
+    color: #ff6b6b;
+    text-shadow: 0 3px 0 var(--red-dark);
+}
+
+.team.green .name {
+    color: #6ee7a0;
+    text-shadow: 0 3px 0 var(--green-dark);
+}
+
+.team .score {
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: .9;
+    font-variant-numeric: tabular-nums;
+}
+
+.team.red .score {
+    text-shadow: 0 6px 0 var(--red-dark), 0 0 30px var(--red);
+}
+
+.team.green .score {
+    text-shadow: 0 6px 0 var(--green-dark), 0 0 30px var(--green);
+}
+
+.team .meta {
+    font-family: Georgia, serif;
+    font-size: clamp(.9rem, 1.4vw, 1.2rem);
+    opacity: .8;
+}
+
+.team .score.bump {
+    animation: bump 140ms ease-out;
+}
+
+@keyframes bump {
+    50% {
+        transform: scale(1.12);
+    }
+}
+
+.gap {
+    text-align: center;
+    font-size: clamp(1rem, 1.8vw, 1.6rem);
+    color: var(--gold);
+    text-shadow: 0 3px 0 rgba(0, 0, 0, .4);
+    min-width: 12ch;
+}
+
+.gap .big {
+    display: block;
+    font-size: 1.5em;
+    line-height: 1;
+}
+
+/* Round clock */
+.mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4vh;
+}
+
+.clock {
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    padding: .05em .45em .15em;
+    border-radius: .35em;
+    background: rgba(0, 0, 0, .35);
+    box-shadow: 0 0 0 4px var(--gold), 0 0 40px rgba(248, 178, 41, .35);
+    text-shadow: 0 4px 0 var(--red-dark);
+}
+
+.clock-note {
+    font-family: Georgia, serif;
+    font-size: clamp(.9rem, 1.3vw, 1.15rem);
+    opacity: .75;
+    min-height: 1.3em;
+}
+
+body.waiting .clock {
+    opacity: .6;
+    animation: breathe 1.6s ease-in-out infinite;
+}
+
+body.final .clock {
+    color: #ffd2d2;
+    box-shadow: 0 0 0 4px var(--red), 0 0 60px var(--red);
+    animation: tick 1s ease-out infinite;
+}
+
+@keyframes breathe {
+    50% {
+        transform: scale(1.04);
+    }
+}
+
+@keyframes tick {
+    0% {
+        transform: scale(1.18);
+    }
+
+    40% {
+        transform: scale(1);
+    }
+}
+
+/* Arena */
+.arena {
+    position: relative;
+    margin: 0 4vw;
+}
+
+.ground {
+    position: absolute;
+    left: -4vw;
+    right: -4vw;
+    bottom: 0;
+    height: 34%;
+    background:
+        radial-gradient(120% 60% at 50% 0%, #ffffff 0 40%, #dfe9f3 70%, #c5d4e3 100%);
+    border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+    box-shadow: 0 -10px 40px rgba(255, 255, 255, .15);
+}
+
+.zone {
+    position: absolute;
+    bottom: 0;
+    height: 34%;
+    width: 10%;
+    opacity: .35;
+    transition: opacity 200ms;
+}
+
+.zone.red {
+    left: 0;
+    background: linear-gradient(90deg, var(--red), transparent);
+}
+
+.zone.green {
+    right: 0;
+    background: linear-gradient(-90deg, var(--green), transparent);
+}
+
+.winline {
+    position: absolute;
+    bottom: 4%;
+    height: 70%;
+    width: 6px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(180deg, var(--snow) 0 14px, var(--red) 14px 28px);
+    box-shadow: 0 0 18px rgba(255, 255, 255, .6);
+}
+
+.winline.red {
+    left: 10%;
+}
+
+.winline.green {
+    right: 10%;
+    background: repeating-linear-gradient(180deg, var(--snow) 0 14px, var(--green) 14px 28px);
+}
+
+.center {
+    position: absolute;
+    left: 50%;
+    bottom: 4%;
+    height: 80%;
+    width: 4px;
+    transform: translateX(-50%);
+    background: repeating-linear-gradient(180deg, var(--gold) 0 10px, transparent 10px 20px);
+}
+
+.center::after {
+    content: "⭐";
+    position: absolute;
+    top: -1.2em;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 2.4rem;
+    filter: drop-shadow(0 0 12px var(--gold));
+    animation: spin 6s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: translateX(-50%) rotate(360deg);
+    }
+}
+
+/* Everything attached to the rope slides together */
+.rig {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 26%;
+    height: 40%;
+    transform: translateX(calc(var(--pos) * 40%));
+    will-change: transform;
+}
+
+.rope {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 42%;
+    height: 22px;
+    border-radius: 11px;
+    background:
+        repeating-linear-gradient(60deg, #e9c98b 0 10px, #b88a46 10px 14px, #e9c98b 14px 24px);
+    box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25), 0 8px 18px rgba(0, 0, 0, .5);
+    transform: translateY(var(--wobble, 0px));
+}
+
+.flag {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -20%);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .5)) drop-shadow(0 0 20px var(--gold));
+    animation: sway 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+    to {
+        transform: translate(-50%, -20%) rotate(12deg);
+    }
+}
+
+.crew {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 38%;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    font-size: clamp(2.5rem, 5.5vw, 5rem);
+}
+
+.crew.red {
+    left: 4%;
+    flex-direction: row;
+}
+
+.crew.green {
+    right: 4%;
+    flex-direction: row-reverse;
+}
+
+.puller {
+    display: inline-block;
+    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .45));
+    animation: heave var(--speed, 1.2s) ease-in-out infinite alternate;
+    animation-delay: var(--d);
+}
+
+.crew.red .puller {
+    --lean: -14deg;
+    transform-origin: bottom right;
+}
+
+.crew.green .puller {
+    --lean: 14deg;
+    transform-origin: bottom left;
+}
+
+@keyframes heave {
+    from {
+        transform: rotate(var(--lean)) translateY(0);
+    }
+
+    to {
+        transform: rotate(calc(var(--lean) * 1.8)) translateY(-6px);
+    }
+}
+
+.puller.idle {
+    opacity: .25;
+    animation: none;
+    transform: rotate(0);
+}
+
+.dust {
+    position: absolute;
+    bottom: 30%;
+    font-size: 1.6rem;
+    pointer-events: none;
+    animation: puff 700ms ease-out forwards;
+}
+
+@keyframes puff {
+    from {
+        transform: translate(0, 0) scale(.6);
+        opacity: .9;
+    }
+
+    to {
+        transform: translate(var(--dx), -40px) scale(1.6);
+        opacity: 0;
+    }
+}
+
+/* Tug meter */
+.meter {
+    margin: 0 5vw 4vh;
+    position: relative;
+    height: 26px;
+    border-radius: 13px;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--red-dark), #2a2a2a 50%, var(--green-dark));
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, .6), 0 0 0 3px var(--gold);
+}
+
+.meter .fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    transition: none;
+}
+
+.meter .tick {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    bottom: -4px;
+    width: 3px;
+    background: var(--gold);
+    transform: translateX(-50%);
+}
+
+.status {
+    position: fixed;
+    left: 2vw;
+    bottom: 1.5vh;
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    opacity: .7;
+    white-space: nowrap;
+}
+
+.status.off {
+    color: #ff9a9a;
+    opacity: 1;
+}
+
+/* Shouts */
+.shout {
+    position: fixed;
+    left: 50%;
+    top: 46%;
+    z-index: 4;
+    pointer-events: none;
+    white-space: nowrap;
+    font-size: clamp(3rem, 10vw, 9rem);
+    color: var(--snow);
+    text-shadow: 0 6px 0 var(--c, var(--red-dark)), 0 0 50px var(--gold);
+    animation: shout 1.3s cubic-bezier(.2, 1.6, .4, 1) forwards;
+}
+
+@keyframes shout {
+    0% {
+        transform: translate(-50%, -50%) scale(.2) rotate(-12deg);
+        opacity: 0;
+    }
+
+    20% {
+        transform: translate(-50%, -50%) scale(1.1) rotate(4deg);
+        opacity: 1;
+    }
+
+    75% {
+        transform: translate(-50%, -60%) scale(1) rotate(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, -100%) scale(.9);
+        opacity: 0;
+    }
+}
+
+body.shake .stage {
+    animation: shake 140ms linear;
+}
+
+@keyframes shake {
+    25% {
+        transform: translate(-6px, 3px);
+    }
+
+    50% {
+        transform: translate(5px, -4px);
+    }
+
+    75% {
+        transform: translate(-3px, -3px);
+    }
+}
+
+/* Danger: someone is close to winning */
+body.danger-red .zone.red,
+body.danger-green .zone.green {
+    opacity: .9;
+    animation: alarm .3s steps(2) infinite;
+}
+
+@keyframes alarm {
+    50% {
+        opacity: .3;
+    }
+}
+
+/* Winner overlay */
+.win {
+    position: fixed;
+    inset: 0;
+    z-index: 6;
+    display: none;
+    place-items: center;
+    text-align: center;
+    background: radial-gradient(circle, rgba(0, 0, 0, .35), rgba(0, 0, 0, .8));
+}
+
+body.won .win {
+    display: grid;
+}
+
+.win h2 {
+    margin: 0;
+    font-size: clamp(4rem, 13vw, 12rem);
+    line-height: 1;
+    animation: champ 900ms cubic-bezier(.2, 1.8, .4, 1) both;
+}
+
+.win.red h2 {
+    text-shadow: 0 8px 0 var(--red-dark), 0 0 80px var(--red);
+}
+
+.win.green h2 {
+    text-shadow: 0 8px 0 var(--green-dark), 0 0 80px var(--green);
+}
+
+.win.tie h2 {
+    text-shadow: 0 8px 0 #7a5200, 0 0 80px var(--gold);
+}
+
+.win p {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    color: var(--gold);
+    margin: .5em 0 1em;
+}
+
+@keyframes champ {
+    from {
+        transform: scale(.1) rotate(-20deg);
+        opacity: 0;
+    }
+}
+
+button.again {
+    font: inherit;
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    padding: .3em 1.2em .4em;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--snow);
+    background: var(--red);
+    box-shadow: 0 8px 0 var(--red-dark), 0 0 0 5px var(--gold), 0 0 40px rgba(248, 178, 41, .6);
+}
+
+button.again:active {
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 var(--red-dark), 0 0 0 5px var(--gold);
+}
+
+.hint {
+    position: fixed;
+    right: 2vw;
+    bottom: 1.5vh;
+    font-family: Georgia, serif;
+    font-size: .9rem;
+    opacity: .45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .puller,
+    .flag,
+    .center::after,
+    .lights li,
+    .shout,
+    .clock {
+        animation: none !important;
+    }
+
+    body.shake .stage {
+        animation: none;
+    }
+}
