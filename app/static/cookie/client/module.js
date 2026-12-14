@@ -50,7 +50,7 @@ const OVEN_MS = 1500; // a full sheet dropping into the oven, then the oven sink
 // ---- Connection ----
 const SERVER =
 	new URLSearchParams(location.search).get("server") ??
-	"http://localhost:8080";
+	location.origin;
 const socket = io(`${SERVER}/cookie`, {
 	auth: (cb) => {
 		const station = sessionStorage.getItem("cookie-station");

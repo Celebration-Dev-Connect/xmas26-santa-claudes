@@ -48,7 +48,7 @@ for (const el of document.querySelectorAll(".station")) {
 // ---- Connection ----
 const SERVER =
 	new URLSearchParams(location.search).get("server") ??
-	"http://localhost:8080";
+	location.origin;
 const lobby = createLobby({
 	title: "Santa's Cookie Factory",
 	joinUrl:

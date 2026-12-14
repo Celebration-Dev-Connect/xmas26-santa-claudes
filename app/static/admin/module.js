@@ -1,7 +1,7 @@
 import { io } from "socket.io-client";
 
 const params = new URLSearchParams(location.search);
-const SERVER = params.get("server") ?? "http://localhost:8080";
+const SERVER = params.get("server") ?? location.origin;
 const KEY = params.get("key") ?? undefined; // only needed if the server sets ADMIN_KEY
 const keep = params.has("server")
 	? `?server=${encodeURIComponent(SERVER)}`

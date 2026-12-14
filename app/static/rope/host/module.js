@@ -7,7 +7,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Same server as the player page; override with ?server=http://localhost:8080 for local dev.
 const SERVER =
 	new URLSearchParams(location.search).get("server") ??
-	"http://localhost:8080";
+	location.origin;
 // The QR sends phones to the player page; pass the ?server override along for local testing.
 const lobby = createLobby({
 	title: "Tug of War",

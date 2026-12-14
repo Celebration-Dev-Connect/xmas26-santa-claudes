@@ -1,11 +1,10 @@
 import { io } from "socket.io-client";
 
-// Always the public ngrok URL: a page served anywhere else that pointed at localhost
-// would reach the visitor's own machine, which browsers block as a CORS error.
-// For local dev without ngrok, open the page with ?server=http://localhost:8080
+// Same server that served this page. For local dev against another server, open the page with
+// ?server=http://localhost:8080
 const SERVER =
 	new URLSearchParams(location.search).get("server") ??
-	"http://localhost:8080";
+	location.origin;
 const socket = io(`${SERVER}/rope`, {
 	// Sent on every (re)connect, so a dropped player rejoins the same team.
 	auth: (cb) => {

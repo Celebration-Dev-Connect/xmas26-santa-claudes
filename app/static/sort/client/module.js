@@ -81,7 +81,7 @@ const houseButtons = KINDS.map((k, i) => {
 // ---- Connection (same server choice as the tug of war pages) ----
 const SERVER =
 	new URLSearchParams(location.search).get("server") ??
-	"http://localhost:8080";
+	location.origin;
 const socket = io(`${SERVER}/sort`, {
 	auth: (cb) => {
 		const team = sessionStorage.getItem("sort-team");

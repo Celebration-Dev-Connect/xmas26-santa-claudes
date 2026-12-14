@@ -94,7 +94,7 @@ function chimneyOf(house) {
 // ---- Connection ----
 const SERVER =
 	new URLSearchParams(location.search).get("server") ??
-	"http://localhost:8080";
+	location.origin;
 // The QR sends phones to the player page; pass the ?server override along for local testing.
 const lobby = createLobby({
 	title: "Santa's Chimney Express",
