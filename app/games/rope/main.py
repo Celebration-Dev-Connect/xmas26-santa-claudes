@@ -5,7 +5,7 @@ import time
 import anyio
 from aiohttp import web
 
-from app.admin.main import rebalance_players
+from app.admin.main import read_settings, rebalance_players
 from app.app import is_admin, sio
 
 NAMESPACE = "/rope"
@@ -134,11 +134,48 @@ async def click(sid):
     await end_round_if_rope_is_pulled()
 
 
+# Settings: the admin page changes these between rounds.
+
+
+# name: (label on the admin page, lowest, highest, whole number?)
+SETTING_LIMITS = {
+    "round_seconds": ("Round time", 10, 600, True),
+    "tug_margin": ("Click lead to win", 10, 5000, True),
+}
+
+
+def settings():
+    """The settings the admin page can change, by the names it uses for them."""
+    return {"round_seconds": ROUND_SECONDS, "tug_margin": TUG_MARGIN}
+
+
+async def update_settings(sid, data):
+    """The admin pressed "Save settings". data is a dict like {"round_seconds": 60, "tug_margin": 150}.
+
+    Whatever this returns goes back to the admin page:
+    {"ok": True} shows "Saved ✓", and {"error": "some reason"} shows the reason in red.
+    """
+    global ROUND_SECONDS, TUG_MARGIN, CHANGED
+    if "admins" not in sio.rooms(sid, namespace=NAMESPACE):
+        return {"error": "Only the admin can change settings."}
+    if tug_phase() == "running":
+        return {"error": "Wait for the round to finish first."}
+
+    values, error = read_settings(data, SETTING_LIMITS)
+    if values is None:
+        return {"error": error}
+    ROUND_SECONDS = values["round_seconds"]
+    TUG_MARGIN = values["tug_margin"]
+    CHANGED = True  # send_to_hosts passes the new numbers to the hosts and the admin page
+    return {"ok": True, "settings": settings()}
+
+
 sio.on("connect", handler=connect, namespace=NAMESPACE)
 sio.on("disconnect", handler=disconnect, namespace=NAMESPACE)
 sio.on("start", handler=start, namespace=NAMESPACE)
 sio.on("reset", handler=reset, namespace=NAMESPACE)
 sio.on("rebalance", handler=rebalance, namespace=NAMESPACE)
+sio.on("settings", handler=update_settings, namespace=NAMESPACE)
 
 sio.on("click", handler=click, namespace=NAMESPACE)
 
@@ -158,6 +195,7 @@ def state():
         else max(0.0, ROUND_ENDS_AT - time.monotonic()),
         "winner": WINNER,
         "phase": tug_phase(),
+        "settings": settings(),
     }
 
 

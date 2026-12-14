@@ -43,15 +43,6 @@ let lastLeader = null;
 let lastDanger = null;
 const history = []; // [time, red, green] over the last second, for pulls/s
 
-socket.on("connect", () => {
-	$("status").textContent = "";
-	$("status").classList.remove("off");
-});
-socket.on("disconnect", () => {
-	$("status").textContent = "lost the North Pole, reconnecting…";
-	$("status").classList.add("off");
-});
-
 socket.on("tug", (s) => {
 	const redUp = s.red > red,
 		greenUp = s.green > green;
@@ -92,8 +83,8 @@ function commentary() {
 	const diff = green - red;
 	$("gap").innerHTML =
 		diff === 0
-			? `<span class="big">⚖️</span>dead even`
-			: `<span class="big">${diff < 0 ? "⬅️" : "➡️"} ${Math.abs(diff)}</span>${diff < 0 ? "Santa" : "Elves"} ahead`;
+			? `<span class="big">⚖️</span>Dead even`
+			: `<span class="big">${diff < 0 ? "⬅️" : "➡️"}</span><b class="lead ${diff < 0 ? "red" : "green"}">${Math.abs(diff)}</b><span class="dash">—</span>${diff < 0 ? "Santa" : "Elves"} ahead`;
 
 	const leader = diff < 0 ? "red" : diff > 0 ? "green" : lastLeader;
 	if (leader && lastLeader && leader !== lastLeader && red + green > 10) {
@@ -243,14 +234,6 @@ function drawClock(now) {
 		"final",
 		endsAt !== null && !winner && left <= 10 && left > 0,
 	);
-	$("clockNote").textContent = winner
-		? pulledAllTheWay()
-			? "pulled!"
-			: "time!"
-		: endsAt === null
-			? "waiting for the start"
-			: "";
-
 	if (endsAt !== null && !winner && whole !== lastSecond) {
 		const lead = green > red ? "green" : "red";
 		if (whole === 30) shout("30 SECONDS!", lead);

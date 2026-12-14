@@ -15,10 +15,8 @@ body {
     margin: 0;
     height: 100%;
     overflow: hidden;
-    background: radial-gradient(ellipse at top,
-            #12324a 0%,
-            #07131f 70%);
-    font-family: "Mountains of Christmas", Georgia, serif;
+    background: radial-gradient(ellipse at top, #12324a 0%, #07131f 70%);
+    font-family: "DynaPuff", "Nunito", sans-serif;
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -45,19 +43,23 @@ body {
     touch-action: manipulation;
     color: var(--snow);
     font: inherit;
-    font-size: clamp(2.2rem, 11vmin, 6rem);
+    font-size: clamp(1.6rem, 7.9vmin, 4.3rem);
     line-height: 1;
     text-shadow:
         0 4px 0 var(--red-dark),
         0 0 24px rgba(255, 255, 255, 0.35);
     background:
-        radial-gradient(circle at 32% 28%,
+        radial-gradient(
+            circle at 32% 28%,
             rgba(255, 255, 255, 0.55) 0 6%,
-            transparent 22%),
-        repeating-linear-gradient(45deg,
+            transparent 22%
+        ),
+        repeating-linear-gradient(
+            45deg,
             var(--red) 0 7%,
             var(--snow) 7% 9%,
-            var(--red) 9% 16%),
+            var(--red) 9% 16%
+        ),
         var(--red);
     box-shadow:
         inset 0 -18px 0 rgba(0, 0, 0, 0.25),
@@ -128,7 +130,7 @@ body.team-green .pull .label {
     white-space: nowrap;
     pointer-events: none;
     color: var(--snow);
-    font-size: clamp(1.4rem, 6vmin, 2.6rem);
+    font-size: clamp(1rem, 4.3vmin, 1.85rem);
     background: rgba(0, 0, 0, 0.35);
     box-shadow: 0 0 0 3px var(--gold);
     transition: background 300ms;
@@ -136,17 +138,23 @@ body.team-green .pull .label {
 
 body.team-red .team-badge {
     background: #d42426;
-    box-shadow: 0 6px 0 #8f1416, 0 0 0 3px var(--gold), 0 0 30px rgba(212, 36, 38, 0.6);
+    box-shadow:
+        0 6px 0 #8f1416,
+        0 0 0 3px var(--gold),
+        0 0 30px rgba(212, 36, 38, 0.6);
 }
 
 body.team-green .team-badge {
     background: #1f9d55;
-    box-shadow: 0 6px 0 #0c4d28, 0 0 0 3px var(--gold), 0 0 30px rgba(31, 157, 85, 0.6);
+    box-shadow:
+        0 6px 0 #0c4d28,
+        0 0 0 3px var(--gold),
+        0 0 30px rgba(31, 157, 85, 0.6);
 }
 
 body:not(.team-red):not(.team-green) .team-badge {
     opacity: 0.7;
-    font-size: clamp(1rem, 4vmin, 1.6rem);
+    font-size: clamp(0.7rem, 2.9vmin, 1.15rem);
 }
 
 /* Before the admin starts, and after the buzzer, the button rests. */
@@ -164,7 +172,7 @@ body.over .pull {
     white-space: nowrap;
     pointer-events: none;
     color: var(--gold);
-    font-size: clamp(1.3rem, 6vmin, 2.4rem);
+    font-size: clamp(0.95rem, 4.3vmin, 1.75rem);
     text-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
     display: none;
 }
@@ -180,7 +188,6 @@ body.over .round-note {
 }
 
 @keyframes breathe {
-
     0%,
     100% {
         transform: scale(1);
@@ -205,8 +212,8 @@ body.over .round-note {
     }
 
     to {
-        transform: translate(calc(-50% + var(--dx)),
-                calc(-50% + var(--dy))) scale(0.4) rotate(var(--rot));
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+            scale(0.4) rotate(var(--rot));
         opacity: 0;
     }
 }
@@ -272,10 +279,12 @@ body.hot .lights li {
     position: absolute;
     inset: -6%;
     border-radius: 50%;
-    background: radial-gradient(circle,
-            transparent 58%,
-            rgba(248, 178, 41, calc(var(--heat) * 0.9)) 64%,
-            transparent 72%);
+    background: radial-gradient(
+        circle,
+        transparent 58%,
+        rgba(248, 178, 41, calc(var(--heat) * 0.9)) 64%,
+        transparent 72%
+    );
     pointer-events: none;
     transition: background 120ms;
 }
@@ -286,7 +295,7 @@ body.hot .lights li {
     left: 50%;
     transform: translateX(-50%);
     color: var(--gold);
-    font-size: clamp(1.6rem, 7vmin, 3.5rem);
+    font-size: clamp(1.15rem, 5vmin, 2.5rem);
     text-shadow:
         0 3px 0 var(--red-dark),
         0 0 20px rgba(248, 178, 41, 0.6);
@@ -316,7 +325,7 @@ body.hot .lights li {
     top: 50%;
     pointer-events: none;
     color: var(--snow);
-    font-size: clamp(2.5rem, 14vmin, 8rem);
+    font-size: clamp(1.8rem, 10.1vmin, 5.75rem);
     text-shadow:
         0 5px 0 var(--green),
         0 0 40px var(--gold);

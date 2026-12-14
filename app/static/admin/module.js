@@ -7,8 +7,19 @@ const keep = params.has("server")
 	? `?server=${encodeURIComponent(SERVER)}`
 	: "";
 
+// Settings every game has. Each setting's key is the name the server uses for it.
+const ROUND_TIME = {
+	key: "round_seconds",
+	label: "Round time",
+	unit: "sec",
+	min: 10,
+	max: 600,
+	step: 5,
+};
+
 // Each game: its Socket.IO namespace, the event its updates arrive on, its pages, its teams,
-// and how to read each team's score (and an optional group total) from an update.
+// how to read each team's score (and an optional group total) from an update,
+// and the settings the admin can change between rounds (def is the server's starting value).
 const RED_GREEN = [
 	{
 		id: "red",
@@ -32,6 +43,18 @@ const GAMES = [
 		teams: RED_GREEN,
 		scoreName: "clicks",
 		score: (s, t) => s[t],
+		settings: [
+			{ ...ROUND_TIME, def: 60 },
+			{
+				key: "tug_margin",
+				label: "Click lead to win",
+				unit: "clicks",
+				min: 10,
+				max: 5000,
+				step: 10,
+				def: 150,
+			},
+		],
 	},
 	{
 		id: "sort",
@@ -43,6 +66,18 @@ const GAMES = [
 		teams: RED_GREEN,
 		scoreName: "gifts",
 		score: (s, t) => s[t],
+		settings: [
+			{ ...ROUND_TIME, def: 60 },
+			{
+				key: "cooldown_seconds",
+				label: "Wrong-house cooldown",
+				unit: "sec",
+				min: 0,
+				max: 10,
+				step: 0.5,
+				def: 2,
+			},
+		],
 	},
 	{
 		id: "cookies",
@@ -64,18 +99,57 @@ const GAMES = [
 			},
 			{
 				id: "sheet",
-				name: "🍳 Sheets",
-				color: "#7fc4f5",
+				name: "🔥 Baking",
+				color: "#ff8a8a",
 			},
 			{
 				id: "plate",
 				name: "🍽️ Plating",
-				color: "#ff8a8a",
+				color: "#7fc4f5",
 			},
 		],
 		scoreName: "done",
 		score: (s, t) => s.done[t],
 		total: (s) => `🍽️ <b>${s.plates}</b> plates for Santa`,
+		settings: [
+			{ ...ROUND_TIME, def: 90 },
+			{
+				key: "mix_seconds",
+				label: "Batter mix time",
+				unit: "sec",
+				min: 1,
+				max: 15,
+				step: 0.5,
+				def: 4,
+			},
+			{
+				key: "dough_per_bowl",
+				label: "Dough per bowl",
+				unit: "dough",
+				min: 1,
+				max: 10,
+				step: 1,
+				def: 1,
+			},
+			{
+				key: "chipped_per_dough",
+				label: "Cookies per chip job",
+				unit: "cookies",
+				min: 1,
+				max: 12,
+				step: 1,
+				def: 4,
+			},
+			{
+				key: "oven_seconds",
+				label: "Oven time",
+				unit: "sec",
+				min: 1,
+				max: 30,
+				step: 0.5,
+				def: 4,
+			},
+		],
 	},
 ];
 const WINNERS = {
@@ -110,6 +184,26 @@ ${game.total ? `<div class="total" data-k="total"></div>` : ""}
   <button class="reset" disabled>↺ Back to join screen</button>
   <button class="rebalance" disabled>⚖️ Rebalance teams</button>
 </div>
+<details class="settings">
+  <summary>⚙️ Settings</summary>
+  <form novalidate>
+    <fieldset>${game.settings
+		.map(
+			(f) => `
+      <label class="field">
+        <span class="label">${f.label}</span>
+        <span class="input"><input type="number" name="${f.key}" value="${f.def}"
+          min="${f.min}" max="${f.max}" step="${f.step}" required /><span class="unit">${f.unit}</span></span>
+      </label>`,
+		)
+		.join("")}
+    </fieldset>
+    <div class="settings-foot">
+      <button type="submit" class="save">💾 Save settings</button>
+      <span class="settings-msg" role="status"></span>
+    </div>
+  </form>
+</details>
 <div class="links">
   <a target="_blank" rel="noopener" href="${game.host}${keep}">Open host screen ↗</a>
   <a target="_blank" rel="noopener" href="${game.player}${keep}">Open player page ↗</a>
@@ -124,9 +218,15 @@ ${game.total ? `<div class="total" data-k="total"></div>` : ""}
 	const startBtn = $(".start"),
 		resetBtn = $(".reset"),
 		rebalanceBtn = $(".rebalance"),
-		phaseEl = $(".phase");
+		phaseEl = $(".phase"),
+		form = $(".settings form"),
+		fields = $(".settings fieldset"),
+		saveBtn = $(".save"),
+		msgEl = $(".settings-msg");
 	let latest = null,
-		endsAt = null;
+		endsAt = null,
+		edited = false, // the admin has typed in the form since it was last filled from the server
+		saving = false;
 
 	const socket = io(`${SERVER}${game.ns}`, {
 		auth: {
@@ -168,7 +268,46 @@ ${game.total ? `<div class="total" data-k="total"></div>` : ""}
 			set(`score-${t.id}`, game.score(s, t.id));
 		}
 		if (game.total) $(`[data-k="total"]`).innerHTML = game.total(s);
+		if (s.settings && !edited) fillSettings(s.settings);
 		render();
+	});
+
+	// ---- Settings ----
+	function fillSettings(values) {
+		for (const f of game.settings)
+			if (values[f.key] !== undefined) form.elements[f.key].value = values[f.key];
+	}
+
+	function say(text, kind = "") {
+		msgEl.textContent = text;
+		msgEl.className = `settings-msg ${kind}`;
+	}
+
+	form.addEventListener("input", () => {
+		edited = true;
+		say("Not saved yet");
+	});
+
+	form.addEventListener("submit", (e) => {
+		e.preventDefault();
+		if (!form.reportValidity()) return;
+		const values = {};
+		for (const f of game.settings) values[f.key] = Number(form.elements[f.key].value);
+		saving = true;
+		say("Saving…");
+		render();
+		// The server answers with { ok: true } or { error: "why not" }.
+		socket.timeout(5000).emit("settings", values, (err, reply) => {
+			saving = false;
+			if (err) say("The server didn't answer. Is update_settings set up?", "bad");
+			else if (reply?.error) say(reply.error, "bad");
+			else if (reply?.ok) {
+				edited = false;
+				say("Saved ✓", "good");
+				if (reply.settings) fillSettings(reply.settings); // what the server kept
+			} else say("The server's answer didn't say ok or error.", "bad");
+			render();
+		});
 	});
 
 	function render() {
@@ -178,6 +317,11 @@ ${game.total ? `<div class="total" data-k="total"></div>` : ""}
 		resetBtn.disabled = !live || phase === "waiting";
 		rebalanceBtn.disabled =
 			!live || Object.values(latest?.players ?? {}).every((n) => n === 0);
+		// Settings only change between rounds.
+		fields.disabled = !live || phase === "running" || saving;
+		saveBtn.disabled = fields.disabled;
+		form.classList.toggle("defaults", !!latest && !latest.settings);
+		form.classList.toggle("running", phase === "running");
 		if (!live) return;
 		phaseEl.className = `phase ${phase}`;
 		if (phase === "waiting") {

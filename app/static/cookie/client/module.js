@@ -10,7 +10,7 @@ const STATIONS = {
 		name: "Batter Mixing",
 		face: "🥣",
 		color: "#f8b229",
-		how: "Stir in circles! 🌀",
+		how: "Stir in circles!",
 	},
 	chips: {
 		name: "Chocolate Chips",
@@ -19,15 +19,15 @@ const STATIONS = {
 		how: "Tap the spots to add chips!",
 	},
 	sheet: {
-		name: "Cookie Sheets",
-		face: "🍳",
-		color: "#7fc4f5",
+		name: "Cookie Baking",
+		face: "🔥",
+		color: "#ff8a8a",
 		how: "Drag cookies onto the sheet!",
 	},
 	plate: {
 		name: "Plating",
 		face: "🍽️",
-		color: "#ff8a8a",
+		color: "#7fc4f5",
 		how: "Drag hot cookies onto the plate!",
 	},
 };
@@ -43,8 +43,9 @@ const MIN_SECONDS = {
 	sheet: 0.8,
 	plate: 0.8,
 };
-const STIR_MS = 4000; // time spent stirring in circles to mix a bowl
+let STIR_MS = 4000; // time spent stirring in circles to mix a bowl; the admin's "Batter mix time"
 const CHIPS_PER_COOKIE = 6;
+const OVEN_MS = 1500; // a full sheet dropping into the oven, then the oven sinking away
 
 // ---- Connection ----
 const SERVER =
@@ -103,6 +104,11 @@ socket.on("station", ({ station: st }) => {
 });
 
 socket.on("round", (r) => {
+	// The server accepts a mix half a second early, so a slightly quick stir still counts.
+	if (r.settings?.mix_seconds) {
+		STIR_MS = r.settings.mix_seconds * 1000;
+		MIN_SECONDS.mix = Math.max(0, r.settings.mix_seconds - 0.5);
+	}
 	const was = phase;
 	phase = r.phase;
 	clockEndsAt =
@@ -149,12 +155,13 @@ socket.on("job", (j) => {
 });
 
 // Report a finished job, never sooner than the server's minimum time for it.
-function finish() {
+// leaveMs is how long the finished item takes to leave the screen.
+function finish(leaveMs = 1000) {
 	const done = job;
 	if (!done) return;
 	job = null;
 	made++;
-	leavingUntil = performance.now() + (reduced ? 50 : 1000);
+	leavingUntil = performance.now() + (reduced ? 50 : leaveMs);
 	navigator.vibrate?.(25);
 	const wait = Math.max(
 		0,
@@ -380,12 +387,34 @@ function sheetJob() {
 			navigator.vibrate?.(10);
 			if (placed === 4) {
 				burstAt(sheet);
-				finish();
-				setTimeout(() => slideOut(sheet, renderIdle), 300);
+				finish(OVEN_MS);
+				if (reduced) setTimeout(() => slideOut(sheet, renderIdle), 300);
+				else intoOven(sheet);
 			} else nextCookie();
 		});
 	};
 	setTimeout(nextCookie, reduced ? 0 : 300);
+}
+
+// An oven rises from below, the full sheet drops into it, it glows, then sinks away.
+function intoOven(sheet) {
+	const oven = document.createElement("div");
+	oven.className = "oven";
+	oven.innerHTML = `<div class="oven-window"></div>`;
+	stage.appendChild(oven);
+	sheet.classList.add("into-oven");
+	sheet.addEventListener("animationend", function dropped(e) {
+		if (e.target !== sheet) return;
+		sheet.removeEventListener("animationend", dropped);
+		sheet.remove();
+		oven.classList.add("baking");
+		oven.addEventListener("animationend", function gone(e) {
+			if (e.animationName !== "oven-bake") return;
+			oven.removeEventListener("animationend", gone);
+			oven.remove();
+			renderIdle();
+		});
+	});
 }
 
 // ---------- Plating: drag 4 hot cookies off the sheet onto the plate ----------

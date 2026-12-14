@@ -18,7 +18,7 @@ body {
     overflow: hidden;
     background: linear-gradient(180deg, #06101c 0%, #0f2a44 55%, #1d3f63 100%);
     color: var(--snow);
-    font-family: "Mountains of Christmas", Georgia, serif;
+    font-family: "DynaPuff", "Nunito", sans-serif;
     user-select: none;
 }
 
@@ -135,7 +135,7 @@ body.hot .lights li {
 }
 
 .team .name {
-    font-size: clamp(1.4rem, 3vw, 2.6rem);
+    font-size: clamp(1rem, 2.2vw, 1.85rem);
 }
 
 .team.red .name {
@@ -149,7 +149,7 @@ body.hot .lights li {
 }
 
 .team .score {
-    font-size: clamp(3rem, 7vw, 6rem);
+    font-size: clamp(2.15rem, 5vw, 4.3rem);
     line-height: 0.95;
     font-variant-numeric: tabular-nums;
 }
@@ -167,7 +167,7 @@ body.hot .lights li {
 }
 
 .team .meta {
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: clamp(0.85rem, 1.3vw, 1.1rem);
     opacity: 0.8;
 }
@@ -191,7 +191,7 @@ body.hot .lights li {
 
 h1 {
     margin: 0;
-    font-size: clamp(1.6rem, 3.4vw, 3rem);
+    font-size: clamp(1.05rem, 2.2vw, 1.95rem);
     text-shadow:
         0 4px 0 var(--red-dark),
         0 0 30px rgba(248, 178, 41, 0.5);
@@ -199,7 +199,7 @@ h1 {
 }
 
 .clock {
-    font-size: clamp(2.4rem, 5vw, 4.6rem);
+    font-size: clamp(1.55rem, 3.2vw, 2.95rem);
     line-height: 1;
     font-variant-numeric: tabular-nums;
     padding: 0.05em 0.45em 0.12em;
@@ -212,7 +212,7 @@ h1 {
 }
 
 .clock-note {
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: clamp(0.85rem, 1.2vw, 1.05rem);
     opacity: 0.75;
     min-height: 1.3em;
@@ -409,7 +409,7 @@ body.final .clock {
     position: fixed;
     z-index: 7;
     pointer-events: none;
-    font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+    font-size: clamp(1.15rem, 1.9vw, 1.75rem);
     animation: rise 900ms ease-out forwards;
 }
 
@@ -497,13 +497,13 @@ body.final .clock {
 
 .house .label {
     display: block;
-    font-size: clamp(1rem, 1.8vw, 1.6rem);
+    font-size: clamp(0.7rem, 1.3vw, 1.15rem);
     margin-top: 0.2em;
     color: #12324a;
 }
 
 .house .count {
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: clamp(0.8rem, 1.1vw, 1rem);
     color: #12324a;
     opacity: 0.85;
@@ -532,7 +532,7 @@ body.final .clock {
     z-index: 8;
     pointer-events: none;
     white-space: nowrap;
-    font-size: clamp(3rem, 9vw, 8rem);
+    font-size: clamp(2.15rem, 6.5vw, 5.75rem);
     text-shadow:
         0 6px 0 var(--c, var(--red-dark)),
         0 0 50px var(--gold);
@@ -581,7 +581,7 @@ body.won .win {
 
 .win h2 {
     margin: 0;
-    font-size: clamp(4rem, 12vw, 11rem);
+    font-size: clamp(2.6rem, 7.7vw, 7.1rem);
     line-height: 1;
     animation: champ 900ms cubic-bezier(0.2, 1.8, 0.4, 1) both;
 }
@@ -605,7 +605,7 @@ body.won .win {
 }
 
 .win p {
-    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-size: clamp(1.1rem, 2.2vw, 1.8rem);
     color: var(--gold);
     margin: 0.5em 0 1em;
 }
@@ -619,7 +619,7 @@ body.won .win {
 
 button.again {
     font: inherit;
-    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    font-size: clamp(1rem, 2.2vw, 1.75rem);
     padding: 0.3em 1.2em 0.4em;
     border: 0;
     border-radius: 999px;
@@ -644,7 +644,7 @@ button.again:active {
     left: 2vw;
     bottom: 1vh;
     z-index: 4;
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: 0.95rem;
     color: #24384d;
 }
@@ -658,7 +658,7 @@ button.again:active {
     right: 2vw;
     bottom: 1vh;
     z-index: 4;
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: 0.9rem;
     color: #24384d;
 }

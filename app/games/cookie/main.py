@@ -5,7 +5,7 @@ import time
 import anyio
 from aiohttp import web
 
-from app.admin.main import rebalance_players
+from app.admin.main import read_settings, rebalance_players
 from app.app import is_admin, sio
 
 NAMESPACE = "/cookie"
@@ -188,11 +188,66 @@ async def done(sid, data):
     await give_job(sid)
 
 
+# Settings: the admin page changes these between rounds.
+
+
+# name: (label on the admin page, lowest, highest, whole number?)
+SETTING_LIMITS = {
+    "round_seconds": ("Round time", 10, 600, True),
+    "mix_seconds": ("Batter mix time", 1, 15, False),
+    "dough_per_bowl": ("Dough per bowl", 1, 10, True),
+    "chipped_per_dough": ("Cookies per chip job", 1, 12, True),
+    "oven_seconds": ("Oven time", 1, 30, False),
+}
+# Players stir for mix_seconds, but a mix this much quicker still counts.
+MIX_SLACK = 0.5
+
+
+def settings():
+    """The settings the admin page can change, by the names it uses for them.
+    round() carries them to the players and, through state(), to the hosts and the admin page.
+    """
+    return {
+        "round_seconds": ROUND_SECONDS,
+        "mix_seconds": MIN_SECONDS["mix"] + MIX_SLACK,
+        "dough_per_bowl": DOUGH_PER_BOWL,
+        "chipped_per_dough": CHIPPED_PER_DOUGH,
+        "oven_seconds": OVEN_SECONDS,
+    }
+
+
+async def update_settings(sid, data):
+    """The admin pressed "Save settings". data is a dict like
+    {"round_seconds": 90, "mix_seconds": 4, "dough_per_bowl": 1, "chipped_per_dough": 4, "oven_seconds": 4}.
+
+    Whatever this returns goes back to the admin page:
+    {"ok": True} shows "Saved ✓", and {"error": "some reason"} shows the reason in red.
+    """
+    global ROUND_SECONDS, DOUGH_PER_BOWL, CHIPPED_PER_DOUGH, OVEN_SECONDS, CHANGED
+    if "cookie-admins" not in sio.rooms(sid, namespace=NAMESPACE):
+        return {"error": "Only the admin can change settings."}
+    if phase() == "running":
+        return {"error": "Wait for the round to finish first."}
+
+    values, error = read_settings(data, SETTING_LIMITS)
+    if values is None:
+        return {"error": error}
+    ROUND_SECONDS = values["round_seconds"]
+    MIN_SECONDS["mix"] = values["mix_seconds"] - MIX_SLACK
+    DOUGH_PER_BOWL = values["dough_per_bowl"]
+    CHIPPED_PER_DOUGH = values["chipped_per_dough"]
+    OVEN_SECONDS = values["oven_seconds"]
+    CHANGED = True  # send_to_hosts passes them to the hosts and the admin page
+    await sio.emit("round", round(), namespace=NAMESPACE)  # the players need the mix time
+    return {"ok": True, "settings": settings()}
+
+
 sio.on("connect", handler=connect, namespace=NAMESPACE)
 sio.on("disconnect", handler=disconnect, namespace=NAMESPACE)
 sio.on("start", handler=start, namespace=NAMESPACE)
 sio.on("reset", handler=reset, namespace=NAMESPACE)
 sio.on("rebalance", handler=rebalance, namespace=NAMESPACE)
+sio.on("settings", handler=update_settings, namespace=NAMESPACE)
 
 sio.on("done", handler=done, namespace=NAMESPACE)
 
@@ -214,6 +269,7 @@ def round():
         "remaining": remaining,
         "seconds": ROUND_SECONDS,
         "plates": PLATES,
+        "settings": settings(),
     }
 
 

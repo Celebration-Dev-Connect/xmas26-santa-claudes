@@ -17,7 +17,7 @@ body {
     overflow: hidden;
     background: radial-gradient(ellipse at top, #4a2818 0%, #1f0f08 75%);
     color: var(--snow);
-    font-family: "Mountains of Christmas", Georgia, serif;
+    font-family: "DynaPuff", "Nunito", sans-serif;
     user-select: none;
 }
 
@@ -95,7 +95,7 @@ header {
 }
 
 .crew {
-    font-size: clamp(1.2rem, 2.2vw, 2rem);
+    font-size: clamp(0.85rem, 1.6vw, 1.45rem);
 }
 
 .crew b {
@@ -114,14 +114,14 @@ header {
 h1 {
     margin: 0;
     white-space: nowrap;
-    font-size: clamp(1.8rem, 3.8vw, 3.4rem);
+    font-size: clamp(1.15rem, 2.4vw, 2.2rem);
     text-shadow:
         0 4px 0 var(--red-dark),
         0 0 30px rgba(248, 178, 41, 0.5);
 }
 
 .clock {
-    font-size: clamp(2.2rem, 4.6vw, 4.2rem);
+    font-size: clamp(1.45rem, 3vw, 2.7rem);
     line-height: 1;
     font-variant-numeric: tabular-nums;
     padding: 0.05em 0.45em 0.12em;
@@ -155,12 +155,12 @@ body.final .clock {
 }
 
 .goal .label {
-    font-size: clamp(1.2rem, 2.2vw, 2rem);
+    font-size: clamp(0.85rem, 1.6vw, 1.45rem);
     color: var(--gold);
 }
 
 .goal .num {
-    font-size: clamp(4rem, 9vw, 8.5rem);
+    font-size: clamp(2.9rem, 6.5vw, 6.1rem);
     line-height: 0.9;
     font-variant-numeric: tabular-nums;
     text-shadow:
@@ -261,13 +261,13 @@ body.hot .belt {
 }
 
 .station .name {
-    font-size: clamp(1.1rem, 1.7vw, 1.7rem);
+    font-size: clamp(0.8rem, 1.2vw, 1.2rem);
     color: color-mix(in srgb, var(--c) 60%, white);
     line-height: 1.05;
 }
 
 .station .stats {
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: clamp(0.8rem, 1vw, 1rem);
     opacity: 0.85;
     margin-top: 0.4em;
@@ -275,7 +275,7 @@ body.hot .belt {
 }
 
 .station .done {
-    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-size: clamp(1.3rem, 2.2vw, 2rem);
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
@@ -288,7 +288,7 @@ body.hot .belt {
     white-space: nowrap;
     padding: 0.1em 0.7em 0.2em;
     border-radius: 999px;
-    font-size: clamp(0.9rem, 1.3vw, 1.3rem);
+    font-size: clamp(0.65rem, 0.9vw, 0.95rem);
     background: var(--red);
     box-shadow: 0 0 20px var(--red);
     display: none;
@@ -327,13 +327,13 @@ body.hot .belt {
 }
 
 .pile .count {
-    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-size: clamp(1.3rem, 2.2vw, 2rem);
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
 
 .pile .what {
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: clamp(0.75rem, 0.95vw, 0.95rem);
     opacity: 0.75;
 }
@@ -416,18 +416,18 @@ body.hot .belt {
 }
 
 .oven .title {
-    font-size: clamp(1.1rem, 1.7vw, 1.7rem);
+    font-size: clamp(0.8rem, 1.2vw, 1.2rem);
 }
 
 .oven .hot {
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: clamp(0.8rem, 1vw, 1rem);
     opacity: 0.9;
 }
 
 .oven .hot b {
-    font-family: "Mountains of Christmas", Georgia, serif;
-    font-size: 1.6em;
+    font-family: "DynaPuff", "Nunito", sans-serif;
+    font-size: 1.15em;
 }
 
 .table {
@@ -458,20 +458,24 @@ body.hot .belt {
     box-shadow: 0 8px 14px rgba(0, 0, 0, 0.5);
 }
 
+/* Rows of 4 (PLATE_ROW in module.js), filled left to right from the bottom row up */
 .table .plates {
     display: flex;
-    flex-direction: column-reverse;
-    align-items: center;
+    flex-wrap: wrap-reverse;
+    align-content: flex-start;
+    width: calc(4 * 2rem);
+    margin: 0 auto;
     min-height: 6vh;
 }
 
 .table .plates span {
+    flex: 0 0 2rem;
     font-size: 1.6rem;
-    line-height: 0.55;
+    line-height: 1.2;
 }
 
 .table .label {
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: clamp(0.8rem, 1vw, 1rem);
     opacity: 0.8;
     margin-top: 0.6vh;
@@ -515,7 +519,7 @@ body.hot .belt {
     position: fixed;
     z-index: 7;
     pointer-events: none;
-    font-size: clamp(1.6rem, 2.6vw, 2.6rem);
+    font-size: clamp(1.15rem, 1.9vw, 1.85rem);
     color: var(--gold);
     text-shadow:
         0 3px 0 var(--red-dark),
@@ -542,7 +546,7 @@ body.hot .belt {
     z-index: 8;
     pointer-events: none;
     white-space: nowrap;
-    font-size: clamp(3rem, 8vw, 7rem);
+    font-size: clamp(2.15rem, 5.8vw, 5.05rem);
     text-shadow:
         0 6px 0 var(--red-dark),
         0 0 50px var(--gold);
@@ -591,7 +595,7 @@ body.won .win {
 
 .win h2 {
     margin: 0;
-    font-size: clamp(4rem, 11vw, 10rem);
+    font-size: clamp(2.6rem, 7.1vw, 6.5rem);
     line-height: 1;
     text-shadow:
         0 8px 0 var(--red-dark),
@@ -600,13 +604,13 @@ body.won .win {
 }
 
 .win .big {
-    font-size: clamp(2rem, 4.5vw, 4rem);
+    font-size: clamp(1.45rem, 3.2vw, 2.9rem);
     color: var(--gold);
     margin: 0.3em 0 0.2em;
 }
 
 .win .per {
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: clamp(1rem, 1.5vw, 1.3rem);
     opacity: 0.85;
     margin-bottom: 1.6em;
@@ -621,7 +625,7 @@ body.won .win {
 
 button.again {
     font: inherit;
-    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    font-size: clamp(1rem, 2.2vw, 1.75rem);
     padding: 0.3em 1.2em 0.4em;
     border: 0;
     border-radius: 999px;
@@ -646,7 +650,7 @@ button.again:active {
     left: 2vw;
     bottom: 1.5vh;
     z-index: 4;
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: 0.95rem;
     opacity: 0.6;
 }
@@ -661,7 +665,7 @@ button.again:active {
     right: 2vw;
     bottom: 1.5vh;
     z-index: 4;
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: 0.9rem;
     opacity: 0.45;
 }

@@ -30,7 +30,7 @@ body {
     overflow: hidden;
     background: radial-gradient(ellipse at top, #12324a 0%, #07131f 70%);
     color: var(--snow);
-    font-family: "Mountains of Christmas", Georgia, serif;
+    font-family: "DynaPuff", "Nunito", sans-serif;
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -102,7 +102,7 @@ body.hot .lights li {
 .badge {
     padding: 0.15em 0.7em 0.25em;
     border-radius: 999px;
-    font-size: clamp(1.1rem, 5vw, 1.8rem);
+    font-size: clamp(0.8rem, 3.6vw, 1.3rem);
     white-space: nowrap;
     background: var(--team);
     box-shadow:
@@ -111,7 +111,7 @@ body.hot .lights li {
 }
 
 .mine {
-    font-size: clamp(1.1rem, 5vw, 1.8rem);
+    font-size: clamp(0.8rem, 3.6vw, 1.3rem);
     color: var(--gold);
     text-align: right;
 }
@@ -124,7 +124,7 @@ body.hot .lights li {
 
 .note {
     text-align: center;
-    font-size: clamp(1.2rem, 5.5vw, 2rem);
+    font-size: clamp(0.85rem, 4vw, 1.45rem);
     min-height: 1.3em;
     text-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
 }
@@ -237,7 +237,7 @@ body.locked .cooldown {
 }
 
 .cooldown .title {
-    font-size: clamp(1.6rem, 8vw, 2.6rem);
+    font-size: clamp(1.15rem, 5.8vw, 1.85rem);
     line-height: 1;
     color: #ffd0d0;
     text-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
@@ -283,7 +283,7 @@ body.locked .cooldown {
     border-radius: 18px;
     color: var(--snow);
     font: inherit;
-    font-size: clamp(1rem, 4.5vw, 1.5rem);
+    font-size: clamp(0.7rem, 3.2vw, 1.1rem);
     background: linear-gradient(
         180deg,
         rgba(255, 255, 255, 0.12),
@@ -381,7 +381,7 @@ body.off .gift {
     z-index: 4;
     pointer-events: none;
     white-space: nowrap;
-    font-size: clamp(2.4rem, 13vw, 6rem);
+    font-size: clamp(1.75rem, 9.4vw, 4.3rem);
     text-shadow:
         0 5px 0 var(--team-dark),
         0 0 40px var(--gold);
@@ -431,7 +431,7 @@ body.over .over {
 
 .over h2 {
     margin: 0;
-    font-size: clamp(3rem, 15vw, 6rem);
+    font-size: clamp(1.95rem, 9.7vw, 3.85rem);
     line-height: 1;
     text-shadow:
         0 6px 0 var(--red-dark),
@@ -439,7 +439,7 @@ body.over .over {
 }
 
 .over p {
-    font-size: clamp(1.3rem, 6vw, 2.2rem);
+    font-size: clamp(0.95rem, 4.3vw, 1.6rem);
     color: var(--gold);
 }
 

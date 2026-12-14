@@ -17,7 +17,7 @@ body {
     min-height: 100%;
     background: radial-gradient(ellipse at top, #12324a 0%, #07131f 70%) fixed;
     color: var(--snow);
-    font-family: "Mountains of Christmas", Georgia, serif;
+    font-family: "DynaPuff", "Nunito", sans-serif;
 }
 
 main {
@@ -29,7 +29,7 @@ main {
 h1 {
     margin: 0 0 0.1em;
     text-align: center;
-    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-size: clamp(1.55rem, 3.9vw, 2.9rem);
     line-height: 1;
     text-shadow:
         0 5px 0 var(--red-dark),
@@ -38,7 +38,7 @@ h1 {
 
 .sub {
     text-align: center;
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     opacity: 0.7;
     margin: 0 0 4vh;
 }
@@ -49,7 +49,7 @@ h1 {
     max-width: 640px;
     padding: 0.8em 1.2em;
     border-radius: 14px;
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     background: rgba(212, 36, 38, 0.25);
     box-shadow: inset 0 0 0 2px var(--red);
 }
@@ -86,7 +86,7 @@ h1 {
 
 .game h2 {
     margin: 0;
-    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-size: clamp(1.15rem, 2vw, 1.65rem);
     line-height: 1;
 }
 
@@ -94,7 +94,7 @@ h1 {
     align-self: flex-start;
     padding: 0.15em 0.8em 0.25em;
     border-radius: 999px;
-    font-size: 1.3rem;
+    font-size: 0.95rem;
     background: rgba(255, 255, 255, 0.12);
 }
 
@@ -133,12 +133,12 @@ h1 {
 }
 
 .team .name {
-    font-size: 1.3rem;
+    font-size: 0.95rem;
     color: color-mix(in srgb, var(--c) 55%, white);
 }
 
 .total {
-    font-size: 1.4rem;
+    font-size: 1rem;
     color: var(--gold);
 }
 
@@ -149,13 +149,13 @@ h1 {
 }
 
 .team .num {
-    font-size: 2.6rem;
+    font-size: 1.85rem;
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
 
 .team .what {
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: 0.85rem;
     opacity: 0.7;
 }
@@ -168,7 +168,7 @@ h1 {
 
 button {
     font: inherit;
-    font-size: 1.5rem;
+    font-size: 1.1rem;
     border: 0;
     border-radius: 999px;
     cursor: pointer;
@@ -208,8 +208,142 @@ button:focus-visible {
     outline-offset: 4px;
 }
 
+/* ---------- Settings ---------- */
+.settings {
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.25);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.settings summary {
+    cursor: pointer;
+    padding: 0.55em 0.9em;
+    font-size: 1rem;
+    color: var(--gold);
+    list-style-position: inside;
+}
+
+.settings summary:focus-visible {
+    outline: 3px dashed var(--gold);
+    outline-offset: 2px;
+    border-radius: 16px;
+}
+
+.settings form {
+    padding: 0 0.9em 0.9em;
+}
+
+.settings fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.6rem 1rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+}
+
+.field .label {
+    font-family: "Nunito", sans-serif;
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.field .input {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.field input {
+    width: 6.5em;
+    font: inherit;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--snow);
+    background: rgba(255, 255, 255, 0.08);
+    border: 0;
+    border-radius: 10px;
+    padding: 0.3em 0.6em;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2);
+}
+
+.field input:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.field input:invalid {
+    box-shadow: inset 0 0 0 2px var(--red);
+}
+
+.field .unit {
+    font-family: "Nunito", sans-serif;
+    font-size: 0.85rem;
+    opacity: 0.7;
+}
+
+.settings fieldset:disabled .field {
+    opacity: 0.5;
+}
+
+.settings-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-top: 0.9rem;
+}
+
+button.save {
+    font-size: 1rem;
+    background: rgba(248, 178, 41, 0.25);
+    box-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.4),
+        inset 0 0 0 2px var(--gold);
+}
+
+.settings-msg {
+    font-family: "Nunito", sans-serif;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.settings-msg.good {
+    color: #7ff0ad;
+    opacity: 1;
+}
+
+.settings-msg.bad {
+    color: #ff9a9a;
+    opacity: 1;
+}
+
+/* Why the form looks the way it does right now */
+.settings form.defaults::after,
+.settings form.running::after {
+    display: block;
+    margin-top: 0.7rem;
+    font-family: "Nunito", sans-serif;
+    font-size: 0.85rem;
+    opacity: 0.7;
+}
+
+.settings form.defaults::after {
+    content: "These are the starting values: the server isn't sending its settings yet.";
+}
+
+.settings form.running::after {
+    content: "Settings are locked while a round is running.";
+}
+
 .links {
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: 0.95rem;
     display: flex;
     flex-wrap: wrap;

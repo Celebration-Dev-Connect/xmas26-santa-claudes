@@ -18,19 +18,20 @@ const STATIONS = {
 		needs: "NEEDS DOUGH!",
 	},
 	sheet: {
-		name: "Cookie Sheets",
-		face: "🍳",
-		color: "#7fc4f5",
+		name: "Cookie Baking",
+		face: "🔥",
+		color: "#ff8a8a",
 		needs: "NEEDS COOKIES!",
 	},
 	plate: {
 		name: "Plating",
 		face: "🍽️",
-		color: "#ff8a8a",
+		color: "#7fc4f5",
 		needs: "WAITING ON OVEN!",
 	},
 };
-const OVEN_SECONDS = 4; // matches COOKIE_OVEN_SECONDS on the server
+let OVEN_SECONDS = 4; // the server's OVEN_SECONDS; it sends the admin's "Oven time" in settings
+const PLATE_ROW = 4; // Santa's plates pile up in rows this wide, so a full pile is a square
 
 const stationEl = {};
 for (const el of document.querySelectorAll(".station")) {
@@ -94,6 +95,7 @@ socket.on("bakery", (s) => {
 	lobby.update(s.players);
 	lobby.show(s.phase === "waiting");
 	roundSeconds = s.seconds;
+	if (s.settings?.oven_seconds) OVEN_SECONDS = s.settings.oven_seconds;
 	endsAt =
 		s.remaining === null ? null : performance.now() + s.remaining * 1000;
 
@@ -133,7 +135,7 @@ socket.on("bakery", (s) => {
 			)
 			.join("") +
 		(s.oven.length > 4
-			? `<div style="font-family:Georgia,serif;font-size:.8rem">+${s.oven.length - 4} more</div>`
+			? `<div style="font-family:Nunito,sans-serif;font-size:.8rem">+${s.oven.length - 4} more</div>`
 			: "");
 
 	if (s.plates > plates) {
@@ -183,7 +185,7 @@ function bumpPlates(n) {
 	void num.offsetWidth;
 	num.classList.add("bump");
 	const stack = $("plateStack");
-	while (stack.children.length < Math.min(n, 10))
+	while (stack.children.length < Math.min(n, PLATE_ROW * PLATE_ROW))
 		stack.insertAdjacentHTML("beforeend", "<span>🍽️</span>");
 	const santa = $("santa");
 	santa.classList.remove("cheer");

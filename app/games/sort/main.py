@@ -6,7 +6,7 @@ import time
 import anyio
 from aiohttp import web
 
-from app.admin.main import rebalance_players
+from app.admin.main import read_settings, rebalance_players
 from app.app import is_admin, sio
 
 NAMESPACE = "/sort"
@@ -155,11 +155,49 @@ async def deliver(sid, data):
     await sio.emit("right", {"gift": new_gift(sid)}, to=sid, namespace=NAMESPACE)
 
 
+# Settings: the admin page changes these between rounds.
+
+
+# name: (label on the admin page, lowest, highest, whole number?)
+SETTING_LIMITS = {
+    "round_seconds": ("Round time", 10, 600, True),
+    "cooldown_seconds": ("Wrong-house cooldown", 0, 10, False),
+}
+
+
+def settings():
+    """The settings the admin page can change, by the names it uses for them."""
+    return {"round_seconds": ROUND_SECONDS, "cooldown_seconds": WRONG_LOCK_SECONDS}
+
+
+async def update_settings(sid, data):
+    """The admin pressed "Save settings". data is a dict like {"round_seconds": 60, "cooldown_seconds": 2}.
+
+    Whatever this returns goes back to the admin page:
+    {"ok": True} shows "Saved ✓", and {"error": "some reason"} shows the reason in red.
+    """
+    global ROUND_SECONDS, WRONG_LOCK_SECONDS, CHANGED
+    if "sort-admins" not in sio.rooms(sid, namespace=NAMESPACE):
+        return {"error": "Only the admin can change settings."}
+    if round()["phase"] == "running":
+        return {"error": "Wait for the round to finish first."}
+
+    values, error = read_settings(data, SETTING_LIMITS)
+    if values is None:
+        return {"error": error}
+    ROUND_SECONDS = values["round_seconds"]
+    WRONG_LOCK_SECONDS = values["cooldown_seconds"]
+    CHANGED = True  # send_to_hosts passes them to the hosts and the admin page
+    await sio.emit("round", round(), namespace=NAMESPACE)
+    return {"ok": True, "settings": settings()}
+
+
 sio.on("connect", handler=connect, namespace=NAMESPACE)
 sio.on("disconnect", handler=disconnect, namespace=NAMESPACE)
 sio.on("start", handler=start, namespace=NAMESPACE)
 sio.on("reset", handler=reset, namespace=NAMESPACE)
 sio.on("rebalance", handler=rebalance, namespace=NAMESPACE)
+sio.on("settings", handler=update_settings, namespace=NAMESPACE)
 
 sio.on("deliver", handler=deliver, namespace=NAMESPACE)
 
@@ -196,6 +234,7 @@ def round():
         "winner": WINNER,
         "remaining": remaining(),
         "seconds": ROUND_SECONDS,
+        "settings": settings(),
     }
 
 

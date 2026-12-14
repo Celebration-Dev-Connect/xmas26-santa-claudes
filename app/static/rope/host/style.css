@@ -20,7 +20,7 @@ body {
     overflow: hidden;
     background: radial-gradient(ellipse at top, #12324a 0%, #07131f 70%);
     color: var(--snow);
-    font-family: 'Mountains of Christmas', Georgia, serif;
+    font-family: "DynaPuff", "Nunito", sans-serif;
     user-select: none;
 }
 
@@ -77,13 +77,13 @@ body {
 
 @keyframes twinkle {
     to {
-        opacity: .25;
+        opacity: 0.25;
         box-shadow: none;
     }
 }
 
 body.hot .lights li {
-    animation-duration: .2s;
+    animation-duration: 0.2s;
 }
 
 .stage {
@@ -96,14 +96,16 @@ body.hot .lights li {
 h1 {
     margin: 6vh 0 0;
     text-align: center;
-    font-size: clamp(2.5rem, 7vw, 6rem);
+    font-size: clamp(1.6rem, 4.5vw, 3.85rem);
     line-height: 1;
-    text-shadow: 0 5px 0 var(--red-dark), 0 0 40px rgba(248, 178, 41, .5);
+    text-shadow:
+        0 5px 0 var(--red-dark),
+        0 0 40px rgba(248, 178, 41, 0.5);
 }
 
 h1 .vs {
     color: var(--gold);
-    font-size: .6em;
+    font-size: 0.6em;
     vertical-align: middle;
 }
 
@@ -119,7 +121,7 @@ h1 .vs {
 .team {
     display: flex;
     flex-direction: column;
-    gap: .2em;
+    gap: 0.2em;
 }
 
 .team.green {
@@ -128,7 +130,7 @@ h1 .vs {
 }
 
 .team .name {
-    font-size: clamp(1.6rem, 3.6vw, 3rem);
+    font-size: clamp(1.15rem, 2.6vw, 2.15rem);
 }
 
 .team.red .name {
@@ -142,23 +144,27 @@ h1 .vs {
 }
 
 .team .score {
-    font-size: clamp(3rem, 8vw, 7rem);
-    line-height: .9;
+    font-size: clamp(2.15rem, 5.8vw, 5.05rem);
+    line-height: 0.9;
     font-variant-numeric: tabular-nums;
 }
 
 .team.red .score {
-    text-shadow: 0 6px 0 var(--red-dark), 0 0 30px var(--red);
+    text-shadow:
+        0 6px 0 var(--red-dark),
+        0 0 30px var(--red);
 }
 
 .team.green .score {
-    text-shadow: 0 6px 0 var(--green-dark), 0 0 30px var(--green);
+    text-shadow:
+        0 6px 0 var(--green-dark),
+        0 0 30px var(--green);
 }
 
 .team .meta {
-    font-family: Georgia, serif;
-    font-size: clamp(.9rem, 1.4vw, 1.2rem);
-    opacity: .8;
+    font-family: "Nunito", sans-serif;
+    font-size: clamp(0.9rem, 1.4vw, 1.2rem);
+    opacity: 0.8;
 }
 
 .team .score.bump {
@@ -173,16 +179,43 @@ h1 .vs {
 
 .gap {
     text-align: center;
-    font-size: clamp(1rem, 1.8vw, 1.6rem);
+    font-size: clamp(0.7rem, 1.3vw, 1.15rem);
     color: var(--gold);
-    text-shadow: 0 3px 0 rgba(0, 0, 0, .4);
+    text-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
     min-width: 12ch;
+    white-space: nowrap;
+    /* room for the clock to grow when it ticks in the last 10 seconds */
+    margin-top: 2vh;
 }
 
+/* The arrow and lead sit on the same line as "Santa ahead" */
 .gap .big {
-    display: block;
-    font-size: 1.5em;
+    font-size: 1.3em;
     line-height: 1;
+    vertical-align: -0.1em;
+    margin-right: 0.25em;
+}
+
+/* How far ahead the leading team is: big, in that team's colour */
+.gap .lead {
+    font-size: 1.6em;
+    line-height: 1;
+    vertical-align: -0.15em;
+}
+
+.gap .lead.red {
+    color: #ff6b6b;
+    text-shadow: 0 3px 0 var(--red-dark);
+}
+
+.gap .lead.green {
+    color: #6ee7a0;
+    text-shadow: 0 3px 0 var(--green-dark);
+}
+
+.gap .dash {
+    margin: 0 0.35em;
+    opacity: 0.7;
 }
 
 /* Round clock */
@@ -190,35 +223,32 @@ h1 .vs {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .4vh;
+    gap: 0.4vh;
 }
 
 .clock {
-    font-size: clamp(3rem, 7vw, 6.5rem);
+    font-size: clamp(1.95rem, 4.5vw, 4.25rem);
     line-height: 1;
     font-variant-numeric: tabular-nums;
-    padding: .05em .45em .15em;
-    border-radius: .35em;
-    background: rgba(0, 0, 0, .35);
-    box-shadow: 0 0 0 4px var(--gold), 0 0 40px rgba(248, 178, 41, .35);
+    padding: 0.05em 0.45em 0.15em;
+    border-radius: 0.35em;
+    background: rgba(0, 0, 0, 0.35);
+    box-shadow:
+        0 0 0 4px var(--gold),
+        0 0 40px rgba(248, 178, 41, 0.35);
     text-shadow: 0 4px 0 var(--red-dark);
 }
 
-.clock-note {
-    font-family: Georgia, serif;
-    font-size: clamp(.9rem, 1.3vw, 1.15rem);
-    opacity: .75;
-    min-height: 1.3em;
-}
-
 body.waiting .clock {
-    opacity: .6;
+    opacity: 0.6;
     animation: breathe 1.6s ease-in-out infinite;
 }
 
 body.final .clock {
     color: #ffd2d2;
-    box-shadow: 0 0 0 4px var(--red), 0 0 60px var(--red);
+    box-shadow:
+        0 0 0 4px var(--red),
+        0 0 60px var(--red);
     animation: tick 1s ease-out infinite;
 }
 
@@ -250,10 +280,14 @@ body.final .clock {
     right: -4vw;
     bottom: 0;
     height: 34%;
-    background:
-        radial-gradient(120% 60% at 50% 0%, #ffffff 0 40%, #dfe9f3 70%, #c5d4e3 100%);
+    background: radial-gradient(
+        120% 60% at 50% 0%,
+        #ffffff 0 40%,
+        #dfe9f3 70%,
+        #c5d4e3 100%
+    );
     border-radius: 50% 50% 0 0 / 30% 30% 0 0;
-    box-shadow: 0 -10px 40px rgba(255, 255, 255, .15);
+    box-shadow: 0 -10px 40px rgba(255, 255, 255, 0.15);
 }
 
 .zone {
@@ -261,7 +295,7 @@ body.final .clock {
     bottom: 0;
     height: 34%;
     width: 10%;
-    opacity: .35;
+    opacity: 0.35;
     transition: opacity 200ms;
 }
 
@@ -281,8 +315,12 @@ body.final .clock {
     height: 70%;
     width: 6px;
     border-radius: 3px;
-    background: repeating-linear-gradient(180deg, var(--snow) 0 14px, var(--red) 14px 28px);
-    box-shadow: 0 0 18px rgba(255, 255, 255, .6);
+    background: repeating-linear-gradient(
+        180deg,
+        var(--snow) 0 14px,
+        var(--red) 14px 28px
+    );
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.6);
 }
 
 .winline.red {
@@ -291,7 +329,11 @@ body.final .clock {
 
 .winline.green {
     right: 10%;
-    background: repeating-linear-gradient(180deg, var(--snow) 0 14px, var(--green) 14px 28px);
+    background: repeating-linear-gradient(
+        180deg,
+        var(--snow) 0 14px,
+        var(--green) 14px 28px
+    );
 }
 
 .center {
@@ -301,7 +343,11 @@ body.final .clock {
     height: 80%;
     width: 4px;
     transform: translateX(-50%);
-    background: repeating-linear-gradient(180deg, var(--gold) 0 10px, transparent 10px 20px);
+    background: repeating-linear-gradient(
+        180deg,
+        var(--gold) 0 10px,
+        transparent 10px 20px
+    );
 }
 
 .center::after {
@@ -339,9 +385,15 @@ body.final .clock {
     top: 42%;
     height: 22px;
     border-radius: 11px;
-    background:
-        repeating-linear-gradient(60deg, #e9c98b 0 10px, #b88a46 10px 14px, #e9c98b 14px 24px);
-    box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25), 0 8px 18px rgba(0, 0, 0, .5);
+    background: repeating-linear-gradient(
+        60deg,
+        #e9c98b 0 10px,
+        #b88a46 10px 14px,
+        #e9c98b 14px 24px
+    );
+    box-shadow:
+        inset 0 -5px 0 rgba(0, 0, 0, 0.25),
+        0 8px 18px rgba(0, 0, 0, 0.5);
     transform: translateY(var(--wobble, 0px));
 }
 
@@ -351,7 +403,8 @@ body.final .clock {
     top: 42%;
     transform: translate(-50%, -20%);
     font-size: clamp(3rem, 6vw, 5.5rem);
-    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .5)) drop-shadow(0 0 20px var(--gold));
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5))
+        drop-shadow(0 0 20px var(--gold));
     animation: sway 1.2s ease-in-out infinite alternate;
 }
 
@@ -384,7 +437,7 @@ body.final .clock {
 
 .puller {
     display: inline-block;
-    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .45));
+    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45));
     animation: heave var(--speed, 1.2s) ease-in-out infinite alternate;
     animation-delay: var(--d);
 }
@@ -410,7 +463,7 @@ body.final .clock {
 }
 
 .puller.idle {
-    opacity: .25;
+    opacity: 0.25;
     animation: none;
     transform: rotate(0);
 }
@@ -425,8 +478,8 @@ body.final .clock {
 
 @keyframes puff {
     from {
-        transform: translate(0, 0) scale(.6);
-        opacity: .9;
+        transform: translate(0, 0) scale(0.6);
+        opacity: 0.9;
     }
 
     to {
@@ -442,8 +495,15 @@ body.final .clock {
     height: 26px;
     border-radius: 13px;
     overflow: hidden;
-    background: linear-gradient(90deg, var(--red-dark), #2a2a2a 50%, var(--green-dark));
-    box-shadow: inset 0 3px 8px rgba(0, 0, 0, .6), 0 0 0 3px var(--gold);
+    background: linear-gradient(
+        90deg,
+        var(--red-dark),
+        #2a2a2a 50%,
+        var(--green-dark)
+    );
+    box-shadow:
+        inset 0 3px 8px rgba(0, 0, 0, 0.6),
+        0 0 0 3px var(--gold);
 }
 
 .meter .fill {
@@ -469,9 +529,9 @@ body.final .clock {
     position: fixed;
     left: 2vw;
     bottom: 1.5vh;
-    font-family: Georgia, serif;
+    font-family: "Nunito", sans-serif;
     font-size: 1rem;
-    opacity: .7;
+    opacity: 0.7;
     white-space: nowrap;
 }
 
@@ -488,15 +548,17 @@ body.final .clock {
     z-index: 4;
     pointer-events: none;
     white-space: nowrap;
-    font-size: clamp(3rem, 10vw, 9rem);
+    font-size: clamp(2.15rem, 7.2vw, 6.5rem);
     color: var(--snow);
-    text-shadow: 0 6px 0 var(--c, var(--red-dark)), 0 0 50px var(--gold);
-    animation: shout 1.3s cubic-bezier(.2, 1.6, .4, 1) forwards;
+    text-shadow:
+        0 6px 0 var(--c, var(--red-dark)),
+        0 0 50px var(--gold);
+    animation: shout 1.3s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
 }
 
 @keyframes shout {
     0% {
-        transform: translate(-50%, -50%) scale(.2) rotate(-12deg);
+        transform: translate(-50%, -50%) scale(0.2) rotate(-12deg);
         opacity: 0;
     }
 
@@ -511,7 +573,7 @@ body.final .clock {
     }
 
     100% {
-        transform: translate(-50%, -100%) scale(.9);
+        transform: translate(-50%, -100%) scale(0.9);
         opacity: 0;
     }
 }
@@ -537,13 +599,13 @@ body.shake .stage {
 /* Danger: someone is close to winning */
 body.danger-red .zone.red,
 body.danger-green .zone.green {
-    opacity: .9;
-    animation: alarm .3s steps(2) infinite;
+    opacity: 0.9;
+    animation: alarm 0.3s steps(2) infinite;
 }
 
 @keyframes alarm {
     50% {
-        opacity: .3;
+        opacity: 0.3;
     }
 }
 
@@ -555,7 +617,11 @@ body.danger-green .zone.green {
     display: none;
     place-items: center;
     text-align: center;
-    background: radial-gradient(circle, rgba(0, 0, 0, .35), rgba(0, 0, 0, .8));
+    background: radial-gradient(
+        circle,
+        rgba(0, 0, 0, 0.35),
+        rgba(0, 0, 0, 0.8)
+    );
 }
 
 body.won .win {
@@ -564,64 +630,65 @@ body.won .win {
 
 .win h2 {
     margin: 0;
-    font-size: clamp(4rem, 13vw, 12rem);
+    font-size: clamp(2.6rem, 8.5vw, 7.8rem);
     line-height: 1;
-    animation: champ 900ms cubic-bezier(.2, 1.8, .4, 1) both;
+    animation: champ 900ms cubic-bezier(0.2, 1.8, 0.4, 1) both;
 }
 
 .win.red h2 {
-    text-shadow: 0 8px 0 var(--red-dark), 0 0 80px var(--red);
+    text-shadow:
+        0 8px 0 var(--red-dark),
+        0 0 80px var(--red);
 }
 
 .win.green h2 {
-    text-shadow: 0 8px 0 var(--green-dark), 0 0 80px var(--green);
+    text-shadow:
+        0 8px 0 var(--green-dark),
+        0 0 80px var(--green);
 }
 
 .win.tie h2 {
-    text-shadow: 0 8px 0 #7a5200, 0 0 80px var(--gold);
+    text-shadow:
+        0 8px 0 #7a5200,
+        0 0 80px var(--gold);
 }
 
 .win p {
-    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-size: clamp(1.1rem, 2.2vw, 1.8rem);
     color: var(--gold);
-    margin: .5em 0 1em;
+    margin: 0.5em 0 1em;
 }
 
 @keyframes champ {
     from {
-        transform: scale(.1) rotate(-20deg);
+        transform: scale(0.1) rotate(-20deg);
         opacity: 0;
     }
 }
 
 button.again {
     font: inherit;
-    font-size: clamp(1.4rem, 3vw, 2.4rem);
-    padding: .3em 1.2em .4em;
+    font-size: clamp(1rem, 2.2vw, 1.75rem);
+    padding: 0.3em 1.2em 0.4em;
     border: 0;
     border-radius: 999px;
     cursor: pointer;
     color: var(--snow);
     background: var(--red);
-    box-shadow: 0 8px 0 var(--red-dark), 0 0 0 5px var(--gold), 0 0 40px rgba(248, 178, 41, .6);
+    box-shadow:
+        0 8px 0 var(--red-dark),
+        0 0 0 5px var(--gold),
+        0 0 40px rgba(248, 178, 41, 0.6);
 }
 
 button.again:active {
     transform: translateY(6px);
-    box-shadow: 0 2px 0 var(--red-dark), 0 0 0 5px var(--gold);
-}
-
-.hint {
-    position: fixed;
-    right: 2vw;
-    bottom: 1.5vh;
-    font-family: Georgia, serif;
-    font-size: .9rem;
-    opacity: .45;
+    box-shadow:
+        0 2px 0 var(--red-dark),
+        0 0 0 5px var(--gold);
 }
 
 @media (prefers-reduced-motion: reduce) {
-
     .puller,
     .flag,
     .center::after,

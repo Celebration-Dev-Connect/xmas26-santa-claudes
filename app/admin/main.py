@@ -23,3 +23,26 @@ async def rebalance_players(sids, namespace, teams):
         )
     for sid in sids:
         await sio.disconnect(sid, namespace=namespace)
+
+
+def read_settings(data, limits):
+    """Check the settings the admin page sent before a game uses any of them.
+
+    limits maps each setting's name to (label, lowest, highest, whole_number).
+    Returns (values, None) when every setting is there and in range,
+    or (None, a message for the admin page) for the first one that isn't.
+    """
+    if not isinstance(data, dict):
+        return None, "The settings didn't arrive as name: value pairs."
+    values = {}
+    for name, (label, lowest, highest, whole) in limits.items():
+        value = data.get(name)
+        # True and False count as ints in Python, so rule them out by name.
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None, f"{label} needs a number."
+        if not lowest <= value <= highest:
+            return None, f"{label} must be between {lowest} and {highest}."
+        if whole and value != int(value):
+            return None, f"{label} must be a whole number."
+        values[name] = int(value) if whole else float(value)
+    return values, None
