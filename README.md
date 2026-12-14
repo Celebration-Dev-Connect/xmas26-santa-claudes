@@ -2,7 +2,7 @@
 
 **Level:** 🟢 Beginner-friendly
 
-To create an engaging experience on Christmas Eve before the service begins and while people are entering the auditorium, we will create a "pre-show / halftime game" in which all members of the congregation can go a website on their phone and play a set of minigames.
+To create an engaging experience on Christmas Eve before the service begins and while people are entering the auditorium, we will create a "pre-show game" in which all members of the congregation can go a website on their phone and play a set of minigames.
 
 ## Minigames
 
@@ -12,7 +12,7 @@ Present sorting: Split the audience into two teams, each player has to sort pres
 
 Cookie factory: Split the audience into four teams, each team has a department (batter mixing, chocolate chips, baking cookies, plating). When one person from a team finishes their task, the next available person from the next team receives the cookie and performs the next task. Working together, the audience tries to plate as many cookies as possible.
 
-Snowball fight (need to add this): Split the audience into two teams (or a free for all), each player from a team swipes a snowball up from their phone, it has a chance to hit a random player from the other team giving them a cooldown, and the person with the most hits from the winning team wins a prize.
+Snowball fight (maybe?): Split the audience into two teams (or a free for all), each player from a team swipes a snowball up from their phone, it has a chance to hit a random player from the other team giving them a cooldown, and the person with the most hits from the winning team wins a prize.
 
 ## Running the minigames
 
