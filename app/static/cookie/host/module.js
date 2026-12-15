@@ -191,7 +191,6 @@ function bumpPlates(n) {
 	santa.classList.remove("cheer");
 	void santa.offsetWidth;
 	santa.classList.add("cheer");
-	if (n % 5 === 0) shout(`${n} PLATES!`);
 }
 
 // ---- Something got finished: send it down the belt ----

@@ -275,7 +275,8 @@ ${game.total ? `<div class="total" data-k="total"></div>` : ""}
 	// ---- Settings ----
 	function fillSettings(values) {
 		for (const f of game.settings)
-			if (values[f.key] !== undefined) form.elements[f.key].value = values[f.key];
+			if (values[f.key] !== undefined)
+				form.elements[f.key].value = values[f.key];
 	}
 
 	function say(text, kind = "") {
@@ -292,14 +293,19 @@ ${game.total ? `<div class="total" data-k="total"></div>` : ""}
 		e.preventDefault();
 		if (!form.reportValidity()) return;
 		const values = {};
-		for (const f of game.settings) values[f.key] = Number(form.elements[f.key].value);
+		for (const f of game.settings)
+			values[f.key] = Number(form.elements[f.key].value);
 		saving = true;
 		say("Saving…");
 		render();
 		// The server answers with { ok: true } or { error: "why not" }.
 		socket.timeout(5000).emit("settings", values, (err, reply) => {
 			saving = false;
-			if (err) say("The server didn't answer. Is update_settings set up?", "bad");
+			if (err)
+				say(
+					"The server didn't answer. Is update_settings set up?",
+					"bad",
+				);
 			else if (reply?.error) say(reply.error, "bad");
 			else if (reply?.ok) {
 				edited = false;

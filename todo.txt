@@ -14,5 +14,3 @@ Present sorting:
 
 Cookie factory:
     - Figure out numbers
-    - Cookie sheeting has to animate down into the oven
-    - Sometimes duplicate connections?

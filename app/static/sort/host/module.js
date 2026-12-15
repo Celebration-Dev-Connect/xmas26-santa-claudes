@@ -78,7 +78,7 @@ function houseSVG(k) {
 const houses = KINDS.map((k, i) => {
 	const el = document.createElement("div");
 	el.className = "house";
-	el.innerHTML = `${houseSVG(i)}<span class="label">${k.name}</span><span class="count"><span>0</span> delivered</span>`;
+	el.innerHTML = `${houseSVG(i)}<span class="label">${k.name}</span>`;
 	$("street").appendChild(el);
 	return el;
 });
@@ -126,11 +126,9 @@ socket.on("disconnect", () => {
 let red = 0,
 	green = 0,
 	winner = null;
-let serverTotals = [0, 0, 0, 0]; // per-house totals; the counters catch up when nothing is in flight
 let roundSeconds = 60,
 	endsAt = null,
-	lastSecond = null,
-	lastLeader = null;
+	lastSecond = null;
 const history = [];
 
 socket.on("sort", (s) => {
@@ -148,8 +146,6 @@ socket.on("sort", (s) => {
 	endsAt =
 		s.remaining === null ? null : performance.now() + s.remaining * 1000;
 
-	serverTotals = s.houses;
-
 	for (const d of s.deliveries) queue.push(d);
 
 	const now = performance.now();
@@ -159,14 +155,6 @@ socket.on("sort", (s) => {
 	$("redRate").textContent = rr;
 	$("greenRate").textContent = gr;
 	document.body.classList.toggle("hot", rr + gr > 6);
-
-	const leader = red > green ? "red" : green > red ? "green" : lastLeader;
-	if (leader && lastLeader && leader !== lastLeader && red + green > 6)
-		shout(
-			leader === "red" ? "SANTA TAKES THE LEAD!" : "ELVES TAKE THE LEAD!",
-			leader,
-		);
-	lastLeader = leader;
 
 	if (s.winner && !winner) celebrate(s.winner);
 	if (!s.winner && winner) newRound();
@@ -282,8 +270,6 @@ function flyShots(now) {
 function land(d) {
 	const { x, y } = chimneyOf(d.house);
 	const h = houses[d.house];
-	const count = h.querySelector(".count span");
-	count.textContent = Number(count.textContent) + 1;
 	h.classList.remove("hit");
 	void h.offsetWidth;
 	h.classList.add("hit");
@@ -329,11 +315,6 @@ function frame(now) {
 		lastFire = now;
 	}
 	flyShots(now);
-	if (!queue.length && !shots.length) {
-		houses.forEach((h, i) => {
-			h.querySelector(".count span").textContent = serverTotals[i];
-		});
-	}
 	drawClock(now);
 	drawConfetti();
 	requestAnimationFrame(frame);
@@ -386,7 +367,7 @@ function celebrate(team) {
 
 function newRound() {
 	document.body.classList.remove("won");
-	lastLeader = lastSecond = null;
+	lastSecond = null;
 	history.length = 0;
 	queue.length = 0;
 	confetti.length = 0;

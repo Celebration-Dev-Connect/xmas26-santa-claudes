@@ -160,6 +160,7 @@ body.final .clock {
 }
 
 .goal .num {
+    transform-origin: right center; /* grow from the edge, so it stays on the screen */
     font-size: clamp(2.9rem, 6.5vw, 6.1rem);
     line-height: 0.9;
     font-variant-numeric: tabular-nums;

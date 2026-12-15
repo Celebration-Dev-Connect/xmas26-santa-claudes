@@ -184,7 +184,9 @@ async def done(sid, data):
         OVEN.append(time.monotonic() + OVEN_SECONDS)
     else:
         PLATES += 1
-        await sio.emit("plates", {"plates": PLATES}, namespace=NAMESPACE)
+
+        if PLATES % 10 == 0:
+            await sio.emit("plates", {"plates": PLATES}, namespace=NAMESPACE)
     await give_job(sid)
 
 
@@ -238,7 +240,9 @@ async def update_settings(sid, data):
     CHIPPED_PER_DOUGH = values["chipped_per_dough"]
     OVEN_SECONDS = values["oven_seconds"]
     CHANGED = True  # send_to_hosts passes them to the hosts and the admin page
-    await sio.emit("round", round(), namespace=NAMESPACE)  # the players need the mix time
+    await sio.emit(
+        "round", round(), namespace=NAMESPACE
+    )  # the players need the mix time
     return {"ok": True, "settings": settings()}
 
 

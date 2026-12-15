@@ -39,7 +39,6 @@ let roundSeconds = 60;
 let endsAt = null; // performance.now() when the clock hits 0; null before the first pull
 let lastSecond = null; // for the countdown shouts
 let shown = 0; // smoothed rope position, -1..1
-let lastLeader = null;
 let lastDanger = null;
 const history = []; // [time, red, green] over the last second, for pulls/s
 
@@ -85,12 +84,6 @@ function commentary() {
 		diff === 0
 			? `<span class="big">⚖️</span>Dead even`
 			: `<span class="big">${diff < 0 ? "⬅️" : "➡️"}</span><b class="lead ${diff < 0 ? "red" : "green"}">${Math.abs(diff)}</b><span class="dash">—</span>${diff < 0 ? "Santa" : "Elves"} ahead`;
-
-	const leader = diff < 0 ? "red" : diff > 0 ? "green" : lastLeader;
-	if (leader && lastLeader && leader !== lastLeader && red + green > 10) {
-		shout(leader === "red" ? "SANTA TAKES IT!" : "ELVES TAKE IT!", leader);
-	}
-	lastLeader = leader;
 
 	const t = target();
 	const danger = t <= -0.75 ? "red" : t >= 0.75 ? "green" : null;
@@ -264,7 +257,7 @@ function celebrate(team) {
 
 function newRound() {
 	document.body.classList.remove("won", "danger-red", "danger-green");
-	lastLeader = lastDanger = lastSecond = null;
+	lastDanger = lastSecond = null;
 	history.length = 0;
 	confetti.length = 0;
 }

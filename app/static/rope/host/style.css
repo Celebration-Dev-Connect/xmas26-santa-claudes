@@ -150,6 +150,7 @@ h1 .vs {
 }
 
 .team.red .score {
+    transform-origin: left center; /* its box is wider than the number, so grow from the edge */
     text-shadow:
         0 6px 0 var(--red-dark),
         0 0 30px var(--red);

@@ -27,25 +27,27 @@ const CSS = `
 .lobby .qr svg { width: 100%; height: 100%; display: block; }
 .lobby .scan { font-size: clamp(1.15rem, 2.2vw, 2rem); line-height: 1; }
 .lobby .url { font-family: 'Nunito', sans-serif; font-size: clamp(.8rem, 1.1vw, 1rem); opacity: .75; max-width: min(38vh, 34vw); word-break: break-all; text-align: center; }
-.lobby .side { display: flex; flex-direction: column; gap: 2.4vh; min-width: 0; max-width: 46vw; }
+.lobby .side { display: flex; flex-direction: column; gap: 2.4vh; min-width: 0; width: 46vw; }
 .lobby h2 {
   margin: 0; font-size: clamp(1.95rem, 4.2vw, 4.25rem); line-height: .95;
   text-shadow: 0 6px 0 #8f1416, 0 0 40px rgba(248,178,41,.5);
 }
-.lobby .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 2vw; }
+.lobby .teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vw; }
 .lobby .team {
   border-radius: 22px; padding: 1.6vh 1.4vw 1.8vh; background: rgba(0,0,0,.3);
   box-shadow: inset 0 0 0 4px var(--c), 0 0 40px color-mix(in srgb, var(--c) 35%, transparent);
 }
 .lobby .team .name { font-size: clamp(1rem, 1.9vw, 1.75rem); color: color-mix(in srgb, var(--c) 55%, white); }
-.lobby .team .count { font-size: clamp(2.5rem, 5.8vw, 5.4rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.lobby .team .count { font-size: clamp(2.5rem, 5.8vw, 5.4rem); line-height: 1; font-variant-numeric: tabular-nums; transform-origin: left center; }
 .lobby.many .team .count { font-size: clamp(1.75rem, 3.6vw, 3.3rem); }
 .lobby.many .team .name { font-size: clamp(0.85rem, 1.4vw, 1.45rem); }
 .lobby .team .count.bump { animation: lobby-bump 300ms cubic-bezier(.2,1.8,.4,1); }
 @keyframes lobby-bump { 40% { transform: scale(1.35); } }
 .lobby .team .joined { font-family: 'Nunito', sans-serif; font-size: clamp(.85rem, 1.2vw, 1.1rem); opacity: .75; }
-.lobby .crowd { margin-top: .8vh; min-height: 2.2em; font-size: clamp(0.8rem, 1.4vw, 1.3rem); line-height: 1.15; word-break: break-all; }
-.lobby .crowd span { display: inline-block; animation: lobby-pop 400ms cubic-bezier(.2,1.8,.4,1) both; }
+/* Two fixed rows of 13: room for MAX_FACES and the +N, so the box never grows as players join */
+.lobby .crowd { margin-top: .8vh; display: grid; grid-template: repeat(2, 1.3em) / repeat(13, minmax(0, 1fr)); font-size: min(1.1vw, 1.3rem); line-height: 1.3; white-space: nowrap; }
+.lobby .crowd span { animation: lobby-pop 400ms cubic-bezier(.2,1.8,.4,1) both; }
+.lobby .crowd .more { grid-column: span 2; }
 @keyframes lobby-pop { from { transform: scale(0) translateY(20px); } }
 .lobby .waiting { font-size: clamp(0.95rem, 1.7vw, 1.6rem); color: #f8b229; animation: lobby-breathe 1.8s ease-in-out infinite; }
 @keyframes lobby-breathe { 50% { opacity: .45; } }
@@ -137,7 +139,7 @@ export function createLobby({ title, joinUrl, teams = TWO_TEAMS }) {
 		if (n > MAX_FACES) {
 			const more = document.createElement("span");
 			more.className = "more";
-			more.textContent = ` +${n - MAX_FACES}`;
+			more.textContent = `+${n - MAX_FACES}`;
 			crowd.appendChild(more);
 		}
 		counts[team] = n;
