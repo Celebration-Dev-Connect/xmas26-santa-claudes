@@ -110,10 +110,16 @@ async def rebalance(sid):
         await rebalance_players(PLAYERS_RED + PLAYERS_GREEN, "/", [0, 1])
 
 
-async def click(sid):
+async def click(sid, count=1):
     global CLICKS_RED
     global CLICKS_GREEN
     global CHANGED
+
+    if not isinstance(count, int) or isinstance(count, bool):
+        return
+
+    if count < 1 or count > 20:
+        return
 
     await end_round_if_time_is_up()
     if tug_phase() != "running":
@@ -121,15 +127,15 @@ async def click(sid):
     CHANGED = True
 
     if sid in PLAYERS_RED:
-        CLICKS_RED += 1
+        CLICKS_RED += count
 
     if sid in PLAYERS_GREEN:
-        CLICKS_GREEN += 1
+        CLICKS_GREEN += count
 
     if not sid in PLAYER_CLICKS:
         PLAYER_CLICKS[sid] = 0
 
-    PLAYER_CLICKS[sid] += 1
+    PLAYER_CLICKS[sid] += count
 
     await end_round_if_rope_is_pulled()
 
@@ -166,7 +172,9 @@ async def update_settings(sid, data):
         return {"error": error}
     ROUND_SECONDS = values["round_seconds"]
     TUG_MARGIN = values["tug_margin"]
-    CHANGED = True  # send_to_hosts passes the new numbers to the hosts and the admin page
+    CHANGED = (
+        True  # send_to_hosts passes the new numbers to the hosts and the admin page
+    )
     return {"ok": True, "settings": settings()}
 
 

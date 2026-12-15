@@ -51,9 +51,14 @@ const TEAMS = [
 ];
 // The admin starts each round; clicks only count while it's running.
 let phase = "waiting";
+// Pulls are added up and sent together, so a big crowd doesn't flood the server.
+const SEND_MS = 500;
+let pulls = 0, // not sent yet
+	sendTimer = null;
 socket.on("round", (r) => {
 	const was = phase;
 	phase = r.phase;
+	if (phase !== was) pulls = 0; // leftovers from the last round don't count in this one
 	document.body.classList.toggle("waiting", phase === "waiting");
 	document.body.classList.toggle("over", phase === "over");
 	const names = {
@@ -168,9 +173,17 @@ function shout(text) {
 	document.body.appendChild(el);
 }
 
+function sendPulls() {
+	sendTimer = null;
+	if (pulls && socket.connected && phase === "running")
+		socket.emit("click", pulls);
+	pulls = 0;
+}
+
 function pull(x, y) {
 	if (!socket.connected || phase !== "running") return;
-	socket.emit("click");
+	pulls++;
+	sendTimer ??= setTimeout(sendPulls, SEND_MS);
 	navigator.vibrate?.(15);
 	button.classList.add("pressed");
 	bumpCombo();
