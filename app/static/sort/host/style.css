@@ -212,13 +212,6 @@ h1 {
     text-shadow: 0 4px 0 var(--red-dark);
 }
 
-.clock-note {
-    font-family: "Nunito", sans-serif;
-    font-size: clamp(0.85rem, 1.2vw, 1.05rem);
-    opacity: 0.75;
-    min-height: 1.3em;
-}
-
 body.waiting .clock {
     opacity: 0.6;
     animation: breathe 1.6s ease-in-out infinite;
@@ -645,16 +638,6 @@ button.again:active {
 
 .status.off {
     color: var(--red);
-}
-
-.hint {
-    position: fixed;
-    right: 2vw;
-    bottom: 1vh;
-    z-index: 4;
-    font-family: "Nunito", sans-serif;
-    font-size: 0.9rem;
-    color: #24384d;
 }
 
 @media (prefers-reduced-motion: reduce) {

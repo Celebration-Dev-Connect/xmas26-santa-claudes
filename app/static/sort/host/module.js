@@ -336,11 +336,6 @@ function drawClock(now) {
 		"final",
 		endsAt !== null && !winner && left <= 10 && left > 0,
 	);
-	$("clockNote").textContent = winner
-		? "time!"
-		: endsAt === null
-			? "waiting for the start"
-			: "";
 	if (endsAt !== null && !winner && whole !== lastSecond) {
 		const lead = green > red ? "green" : "red";
 		if (whole === 30) shout("30 SECONDS!", lead);

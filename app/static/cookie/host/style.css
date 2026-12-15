@@ -661,16 +661,6 @@ button.again:active {
     opacity: 1;
 }
 
-.hint {
-    position: fixed;
-    right: 2vw;
-    bottom: 1.5vh;
-    z-index: 4;
-    font-family: "Nunito", sans-serif;
-    font-size: 0.9rem;
-    opacity: 0.45;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .lights li,
     .station .face,
