@@ -47,12 +47,28 @@ const GAMES = [
 			{ ...ROUND_TIME, def: 60 },
 			{
 				key: "tug_margin",
-				label: "Click lead to win",
+				label: "Required click lead to win",
 				unit: "clicks",
 				min: 10,
 				max: 5000,
 				step: 10,
 				def: 150,
+			},
+			// A checkbox: sent as 1 (on) or 0 (off), so the server checks it like a number from 0 to 1.
+			{
+				key: "top_enabled",
+				label: "Display single winners",
+				type: "toggle",
+				def: 1,
+			},
+			{
+				key: "top_places",
+				label: "Number of winners",
+				unit: "winners",
+				min: 1,
+				max: 10,
+				step: 1,
+				def: 3,
 			},
 		],
 	},
@@ -188,8 +204,14 @@ ${game.total ? `<div class="total" data-k="total"></div>` : ""}
   <summary>⚙️ Settings</summary>
   <form novalidate>
     <fieldset>${game.settings
-		.map(
-			(f) => `
+		.map((f) =>
+			f.type === "toggle"
+				? `
+      <label class="field toggle">
+        <span class="label">${f.label}</span>
+        <span class="input"><input type="checkbox" name="${f.key}"${f.def ? " checked" : ""} /><span class="unit">on</span></span>
+      </label>`
+				: `
       <label class="field">
         <span class="label">${f.label}</span>
         <span class="input"><input type="number" name="${f.key}" value="${f.def}"
@@ -275,8 +297,11 @@ ${game.total ? `<div class="total" data-k="total"></div>` : ""}
 	// ---- Settings ----
 	function fillSettings(values) {
 		for (const f of game.settings)
-			if (values[f.key] !== undefined)
-				form.elements[f.key].value = values[f.key];
+			if (values[f.key] !== undefined) {
+				if (f.type === "toggle")
+					form.elements[f.key].checked = !!values[f.key];
+				else form.elements[f.key].value = values[f.key];
+			}
 	}
 
 	function say(text, kind = "") {
@@ -294,7 +319,10 @@ ${game.total ? `<div class="total" data-k="total"></div>` : ""}
 		if (!form.reportValidity()) return;
 		const values = {};
 		for (const f of game.settings)
-			values[f.key] = Number(form.elements[f.key].value);
+			values[f.key] =
+				f.type === "toggle"
+					? Number(form.elements[f.key].checked)
+					: Number(form.elements[f.key].value);
 		saving = true;
 		say("Saving…");
 		render();

@@ -5,14 +5,26 @@ import { io } from "socket.io-client";
 const SERVER =
 	new URLSearchParams(location.search).get("server") ??
 	location.origin;
+// This phone's id, made once and kept for the tab. The server counts our clicks under it, so a
+// reconnect (which gets a new sid) doesn't lose them. randomUUID needs https or localhost.
+let player = sessionStorage.getItem("player");
+if (!player) {
+	player =
+		crypto.randomUUID?.() ??
+		`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+	sessionStorage.setItem("player", player);
+}
 const socket = io(`${SERVER}/rope`, {
-	// Sent on every (re)connect, so a dropped player rejoins the same team.
+	// Sent on every (re)connect, so a dropped player rejoins the same team and keeps their clicks.
 	auth: (cb) => {
 		const team = sessionStorage.getItem("team");
 		cb(
 			team === null
-				? {}
+				? {
+						player,
+					}
 				: {
+						player,
 						team: Number(team),
 					},
 		);
@@ -71,6 +83,17 @@ socket.on("round", (r) => {
 			? `Time's up! ${names[r.winner]}`
 			: "Waiting for the host to start…";
 	if (phase === "running" && was !== "running") shout("PULL!");
+	if (phase !== "over") document.body.classList.remove("top");
+});
+
+// Sent only to the round's top pullers once it ends: { place: 1, places: 3 }.
+// The exact place isn't shown, only that they made the top.
+socket.on("top", ({ places }) => {
+	document.getElementById("topTitle").textContent =
+		places === 1 ? "You're the top puller!" : `You got top ${places}!`;
+	document.body.classList.add("top");
+	navigator.vibrate?.([80, 60, 80, 60, 200]);
+	shout("🏆 TOP!");
 });
 
 socket.on("team_info", ({ team }) => {

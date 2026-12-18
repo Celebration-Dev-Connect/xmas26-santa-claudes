@@ -14,7 +14,10 @@ CLICKS_RED = 0
 CLICKS_GREEN = 0
 PLAYERS_RED = []
 PLAYERS_GREEN = []
-PLAYER_CLICKS = {}
+PLAYER_CLICKS = {}  # player id: clicks this round
+# sid: the player id the phone sent. A phone keeps its id when it reconnects with a new sid,
+# so its clicks still count for it.
+PLAYER_IDS = {}
 CHANGED = True  # set when the host screen needs a fresh copy of the numbers
 
 # The admin screen starts a round; it lasts ROUND_SECONDS. Clicks before the start are ignored.
@@ -23,6 +26,8 @@ ROUND_ENDS_AT = None  # time.monotonic() when the clock runs out; None until the
 WINNER = None  # "red" | "green" | "tie" once the clock runs out or the rope is pulled all the way
 # A team this many clicks ahead has pulled the rope all the way to their side and wins on the spot.
 TUG_MARGIN = int(os.environ.get("TUG_MARGIN", "150"))
+TOP_ENABLED = 1
+TOP_PLACES = 3
 
 
 async def client(request):
@@ -58,6 +63,9 @@ async def connect(sid, environ, var):
         return
 
     CHANGED = True
+    player = auth.get("player")
+    if isinstance(player, str) and 0 < len(player) <= 64:
+        PLAYER_IDS[sid] = player
     team = 0
     # A reconnecting player sends the team they had, so they stay on it.
     if auth.get("team") in (0, 1):
@@ -78,6 +86,7 @@ async def connect(sid, environ, var):
 def disconnect(sid):
     global CHANGED
     print("rope disconnect", sid)
+    PLAYER_IDS.pop(sid, None)
     for players in (PLAYERS_RED, PLAYERS_GREEN):
         if sid in players:
             players.remove(sid)
@@ -95,9 +104,10 @@ async def start(sid):
 
 async def reset(sid):
     """A host or the admin clears the scores and goes back to the join screen."""
-    global CLICKS_RED, CLICKS_GREEN, CHANGED, ROUND_ENDS_AT, WINNER
+    global CLICKS_RED, CLICKS_GREEN, CHANGED, ROUND_ENDS_AT, WINNER, PLAYER_CLICKS
     if "hosts" in sio.rooms(sid, namespace=NAMESPACE):
         CLICKS_RED = CLICKS_GREEN = 0
+        PLAYER_CLICKS = {}
         ROUND_ENDS_AT = None
         WINNER = None
         CHANGED = True
@@ -132,10 +142,11 @@ async def click(sid, count=1):
     if sid in PLAYERS_GREEN:
         CLICKS_GREEN += count
 
-    if not sid in PLAYER_CLICKS:
-        PLAYER_CLICKS[sid] = 0
+    player = player_id(sid)
+    if not player in PLAYER_CLICKS:
+        PLAYER_CLICKS[player] = 0
 
-    PLAYER_CLICKS[sid] += count
+    PLAYER_CLICKS[player] += count
 
     await end_round_if_rope_is_pulled()
 
@@ -146,13 +157,20 @@ async def click(sid, count=1):
 # name: (label on the admin page, lowest, highest, whole number?)
 SETTING_LIMITS = {
     "round_seconds": ("Round time", 10, 600, True),
-    "tug_margin": ("Click lead to win", 10, 5000, True),
+    "tug_margin": ("Required click lead to win", 10, 5000, True),
+    "top_enabled": ("Display single winners", 0, 1, True),
+    "top_places": ("Number of winners", 1, 10, True),
 }
 
 
 def settings():
     """The settings the admin page can change, by the names it uses for them."""
-    return {"round_seconds": ROUND_SECONDS, "tug_margin": TUG_MARGIN}
+    return {
+        "round_seconds": ROUND_SECONDS,
+        "tug_margin": TUG_MARGIN,
+        "top_enabled": TOP_ENABLED,
+        "top_places": TOP_PLACES,
+    }
 
 
 async def update_settings(sid, data):
@@ -161,7 +179,7 @@ async def update_settings(sid, data):
     Whatever this returns goes back to the admin page:
     {"ok": True} shows "Saved ✓", and {"error": "some reason"} shows the reason in red.
     """
-    global ROUND_SECONDS, TUG_MARGIN, CHANGED
+    global ROUND_SECONDS, TUG_MARGIN, TOP_ENABLED, TOP_PLACES, CHANGED
     if "admins" not in sio.rooms(sid, namespace=NAMESPACE):
         return {"error": "Only the admin can change settings."}
     if tug_phase() == "running":
@@ -172,6 +190,8 @@ async def update_settings(sid, data):
         return {"error": error}
     ROUND_SECONDS = values["round_seconds"]
     TUG_MARGIN = values["tug_margin"]
+    TOP_ENABLED = values["top_enabled"]
+    TOP_PLACES = values["top_places"]
     CHANGED = (
         True  # send_to_hosts passes the new numbers to the hosts and the admin page
     )
@@ -207,6 +227,11 @@ def state():
     }
 
 
+def player_id(sid):
+    """The id a player's clicks are kept under: the one their phone sent, or their sid if none."""
+    return PLAYER_IDS.get(sid, sid)
+
+
 def tug_phase():
     if WINNER is not None:
         return "over"
@@ -232,6 +257,7 @@ async def end_round_if_time_is_up():
         else:
             WINNER = "tie"
         CHANGED = True
+        await choose_winners()
         await sio.emit("round", tug_round(), namespace=NAMESPACE)
 
 
@@ -240,7 +266,41 @@ async def end_round_if_rope_is_pulled():
     if WINNER is None and abs(CLICKS_RED - CLICKS_GREEN) >= TUG_MARGIN:
         WINNER = "red" if CLICKS_RED > CLICKS_GREEN else "green"
         CHANGED = True
+        await choose_winners()
         await sio.emit("round", tug_round(), namespace=NAMESPACE)
+
+
+async def choose_winners():
+    if TOP_ENABLED == 0:
+        return
+
+    scores = {}
+
+    if WINNER == "red":
+        scores = {sid: PLAYER_CLICKS.get(player_id(sid), 0) for sid in PLAYERS_RED}
+
+    if WINNER == "green":
+        scores = {sid: PLAYER_CLICKS.get(player_id(sid), 0) for sid in PLAYERS_GREEN}
+
+    if WINNER == "tie":
+        scores = {sid: PLAYER_CLICKS.get(player_id(sid), 0) for sid in PLAYERS_RED + PLAYERS_GREEN}
+
+    # A phone that dropped and came back can have two sids for a while: the server only notices the
+    # old one is gone when its heartbeat times out. Keep just the newest (the team lists are in the
+    # order players joined), so each player takes one place and the message reaches the live one.
+    newest = {player_id(sid): sid for sid in scores}
+    scores = {sid: scores[sid] for sid in newest.values()}
+
+    clicks = {
+        k: v for k, v in sorted(scores.items(), key=lambda item: item[1], reverse=True)
+    }
+    winner_sids = list(clicks.keys())[:TOP_PLACES]
+
+    # Each top puller hears only their own place; the phone shows the gold card.
+    for place, sid in enumerate(winner_sids, start=1):
+        await sio.emit(
+            "top", {"place": place, "places": TOP_PLACES}, to=sid, namespace=NAMESPACE
+        )
 
 
 async def send_to_hosts():
