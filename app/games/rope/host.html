@@ -25,11 +25,11 @@
         <ul class="lights" id="lights" aria-hidden="true"></ul>
 
         <div class="stage">
-            <h1>Team Santa <span class="vs">vs</span> Team Elf</h1>
+            <h1>Team Isaac <span class="vs">vs</span> Team Noel</h1>
 
             <div class="board">
                 <div class="team red">
-                    <span class="name">🎅 Team Santa</span>
+                    <span class="name"><img class="team-face red" src="/app/static/faces/isaac.jpg" alt="" /> Team Isaac</span>
                     <span class="score" id="redScore">0</span>
                     <span class="meta"
                         ><span id="redPlayers">0</span> pullers ·
@@ -43,7 +43,7 @@
                     </div>
                 </div>
                 <div class="team green">
-                    <span class="name">Team Elf 🧝</span>
+                    <span class="name">Team Noel <img class="team-face green" src="/app/static/faces/noel.jpg" alt="" /></span>
                     <span class="score" id="greenScore">0</span>
                     <span class="meta"
                         ><span id="greenRate">0</span> pulls/s ·
@@ -53,6 +53,74 @@
             </div>
 
             <div class="arena" id="arena">
+                <!-- Celebration Church, and the hut-roofed building next door -->
+                <div class="awning" aria-hidden="true"></div>
+                <svg class="building church" viewBox="0 0 240 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+                    <rect x="196" y="48" width="40" height="52" fill="#41474b" stroke="#2b2f32" stroke-width="2" />
+                    <g fill="#bcd3e0" stroke="#2b2f32" stroke-width="1.5">
+                        <rect x="202" y="62" width="9" height="22" />
+                        <rect x="214" y="62" width="9" height="22" />
+                        <rect x="226" y="62" width="7" height="22" />
+                    </g>
+                    <path d="M194 48 h44" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+                    <polygon points="6,36 104,22 202,36" fill="#9aa1a6" stroke="#6a7176" stroke-width="2" />
+                    <path d="M8 35 L104 22 L200 35" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+                    <g fill="#8a9196" stroke="#5f666b" stroke-width="1.5">
+                        <rect x="34" y="22" width="16" height="10" />
+                        <rect x="150" y="21" width="14" height="9" />
+                    </g>
+                    <rect x="8" y="36" width="192" height="64" fill="#50575c" stroke="#33383b" stroke-width="2" />
+                    <rect x="8" y="36" width="192" height="12" fill="#41474b" />
+                    <rect x="52" y="38" width="32" height="62" fill="#b01e28" stroke="#5e1016" stroke-width="2" />
+                    <rect x="56" y="50" width="24" height="50" fill="#e6eaec" />
+                    <g fill="#7a1a22">
+                        <rect x="57.2" y="51.2" width="4.6" height="14" />
+                        <rect x="62.6" y="51.2" width="4.6" height="14" />
+                        <rect x="68.8" y="51.2" width="4.6" height="14" />
+                        <rect x="74.2" y="51.2" width="4.6" height="14" />
+                        <rect x="57.2" y="67.4" width="4.6" height="3.4" />
+                        <rect x="62.6" y="67.4" width="4.6" height="3.4" />
+                        <rect x="68.8" y="67.4" width="4.6" height="3.4" />
+                        <rect x="74.2" y="67.4" width="4.6" height="3.4" />
+                        <rect x="57.2" y="72.6" width="4.6" height="27.4" />
+                        <rect x="62.6" y="72.6" width="4.6" height="27.4" />
+                        <rect x="68.8" y="72.6" width="4.6" height="27.4" />
+                        <rect x="74.2" y="72.6" width="4.6" height="27.4" />
+                    </g>
+                    <g fill="#e6eaec">
+                        <circle cx="71.1" cy="78" r="1.2" />
+                        <circle cx="76.5" cy="78" r="1.2" />
+                    </g>
+                    <circle cx="122" cy="42" r="4.5" fill="#d9363e" stroke="#fff" stroke-width="1" />
+                    <path d="M124 40 a3 3 0 1 0 0 4" fill="none" stroke="#fff" stroke-width="1.2" />
+                    <g fill="#fff">
+                        <rect x="129" y="39" width="22" height="2.5" rx="1" />
+                        <rect x="129" y="43" width="14" height="2" rx="1" />
+                    </g>
+                </svg>
+                <svg class="building hut" viewBox="0 0 160 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+                    <rect x="16" y="62" width="128" height="38" fill="#b01e28" stroke="#5e1016" stroke-width="2" />
+                    <rect x="16" y="62" width="32" height="38" fill="#bcd3e0" stroke="#5d656b" stroke-width="2" />
+                    <path d="M26.7 62 v38 M37.3 62 v38" stroke="#5d656b" stroke-width="1.5" />
+                    <g fill="#bcd3e0" stroke="#5e1016" stroke-width="1.5">
+                        <rect x="54.4" y="76" width="16" height="9" />
+                        <rect x="76.8" y="76" width="16" height="9" />
+                        <rect x="99.2" y="76" width="16" height="9" />
+                        <rect x="121.6" y="76" width="16" height="9" />
+                    </g>
+                    <polygon points="2,66 34,38 126,38 158,66" fill="#3b3f46" stroke="#24262a" stroke-width="2" />
+                    <polygon points="50,40 56,22 104,22 110,40" fill="#3b3f46" stroke="#24262a" stroke-width="2" />
+                    <g transform="translate(66.5 31) scale(1.1)">
+                        <circle r="4.5" fill="#d9363e" stroke="#fff" stroke-width="1" />
+                        <path d="M2 -2 a3 3 0 1 0 0 4" fill="none" stroke="#fff" stroke-width="1.2" />
+                        <rect x="7" y="-3" width="22" height="2.5" rx="1" fill="#fff" />
+                        <rect x="7" y="1" width="14" height="2" rx="1" fill="#fff" />
+                    </g>
+                    <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
+                        <path d="M56 22 h48" />
+                        <path d="M36 38 h14 M110 38 h14" />
+                    </g>
+                </svg>
                 <div class="ground"></div>
                 <div class="zone red"></div>
                 <div class="zone green"></div>
@@ -75,7 +143,7 @@
 
         <div class="win" id="win">
             <div>
-                <h2 id="winTitle">Team Santa wins!</h2>
+                <h2 id="winTitle">Team Isaac wins!</h2>
                 <p id="winSub">The rope is theirs.</p>
                 <button class="again" id="again">
                     Back to the join screen 🎄

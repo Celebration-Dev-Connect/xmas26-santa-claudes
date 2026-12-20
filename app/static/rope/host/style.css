@@ -1,10 +1,10 @@
 :root {
-    --red: #d42426;
-    --red-dark: #8f1416;
-    --green: #1f9d55;
-    --green-dark: #0c4d28;
-    --gold: #f8b229;
-    --snow: #fffdf7;
+    --red: #b01e28;
+    --red-dark: #5e1016;
+    --green: #2e6b3c;
+    --green-dark: #163a20;
+    --gold: #d6a940;
+    --snow: #f6eedb;
     --pos: 0;
     /* -1 (red wins) .. 1 (green wins), set from JS */
 }
@@ -18,7 +18,9 @@ body {
     margin: 0;
     height: 100%;
     overflow: hidden;
-    background: radial-gradient(ellipse at top, #12324a 0%, #07131f 70%);
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 3vw, transparent 3vw 6vw),
+        radial-gradient(ellipse at top, #6e1a20 0%, #3a0b0f 75%);
     color: var(--snow);
     font-family: "DynaPuff", "Nunito", sans-serif;
     user-select: none;
@@ -100,7 +102,7 @@ h1 {
     line-height: 1;
     text-shadow:
         0 5px 0 var(--red-dark),
-        0 0 40px rgba(248, 178, 41, 0.5);
+        0 0 40px rgba(214, 169, 64, 0.5);
 }
 
 h1 .vs {
@@ -139,8 +141,25 @@ h1 .vs {
 }
 
 .team.green .name {
-    color: #6ee7a0;
+    color: #8fcf9c;
     text-shadow: 0 3px 0 var(--green-dark);
+}
+
+/* Team icons: a face photo cut to a circle, sized like the emoji it replaced */
+.team-face {
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: -0.15em;
+}
+
+.team-face.red {
+    box-shadow: 0 0 0 0.08em var(--red);
+}
+
+.team-face.green {
+    box-shadow: 0 0 0 0.08em var(--green);
 }
 
 .team .score {
@@ -210,7 +229,7 @@ h1 .vs {
 }
 
 .gap .lead.green {
-    color: #6ee7a0;
+    color: #8fcf9c;
     text-shadow: 0 3px 0 var(--green-dark);
 }
 
@@ -236,7 +255,7 @@ h1 .vs {
     background: rgba(0, 0, 0, 0.35);
     box-shadow:
         0 0 0 4px var(--gold),
-        0 0 40px rgba(248, 178, 41, 0.35);
+        0 0 40px rgba(214, 169, 64, 0.35);
     text-shadow: 0 4px 0 var(--red-dark);
 }
 
@@ -275,12 +294,61 @@ body.final .clock {
     margin: 0 4vw;
 }
 
+/* Buildings sit just behind the snow bank, which hides their base */
+.building {
+    position: absolute;
+    bottom: 30%;
+    height: 42%;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+
+.building.church {
+    left: 12%;
+    max-width: 36%;
+    aspect-ratio: 240 / 100;
+}
+
+.building.hut {
+    right: 12%;
+    max-width: 24%;
+    aspect-ratio: 160 / 100;
+}
+
+/* Covered walkway between the buildings; its ends tuck behind them */
+.awning {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    bottom: 30%;
+    height: 12%;
+    border-top: 1.6vh solid #3b3f46;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent 0 3vw,
+        #4a4f57 3vw calc(3vw + 6px)
+    );
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+
+.awning::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(-1.6vh - 4px);
+    height: 5px;
+    border-radius: 3px;
+    background: #fff;
+}
+
+/* The snow runs on down behind the meter to the bottom of the screen
+   (the meter's 26px bar + 3px ring + 4vh margin) */
 .ground {
     position: absolute;
     left: -4vw;
     right: -4vw;
-    bottom: 0;
-    height: 34%;
+    bottom: calc(-29px - 4vh);
+    height: calc(34% + 29px + 4vh);
     background: radial-gradient(
         120% 60% at 50% 0%,
         #ffffff 0 40%,
@@ -291,22 +359,25 @@ body.final .clock {
     box-shadow: 0 -10px 40px rgba(255, 255, 255, 0.15);
 }
 
+/* Team colour at each end of the snow; it fades out upwards, so it has no hard top edge */
 .zone {
     position: absolute;
-    bottom: 0;
-    height: 34%;
-    width: 10%;
+    bottom: calc(-29px - 4vh);
+    height: calc(34% + 29px + 4vh);
+    width: calc(10% + 4vw);
     opacity: 0.35;
     transition: opacity 200ms;
+    -webkit-mask-image: linear-gradient(to top, #000 35%, transparent 90%);
+    mask-image: linear-gradient(to top, #000 35%, transparent 90%);
 }
 
 .zone.red {
-    left: 0;
+    left: -4vw;
     background: linear-gradient(90deg, var(--red), transparent);
 }
 
 .zone.green {
-    right: 0;
+    right: -4vw;
     background: linear-gradient(-90deg, var(--green), transparent);
 }
 
@@ -354,7 +425,7 @@ body.final .clock {
 .center::after {
     content: "⭐";
     position: absolute;
-    top: -1.2em;
+    top: -1.7em;
     left: 50%;
     transform: translateX(-50%);
     font-size: 2.4rem;
@@ -499,7 +570,8 @@ body.final .clock {
     background: linear-gradient(
         90deg,
         var(--red-dark),
-        #2a2a2a 50%,
+        #2a2a2a 40%,
+        #2a2a2a 60%,
         var(--green-dark)
     );
     box-shadow:
@@ -679,7 +751,7 @@ button.again {
     box-shadow:
         0 8px 0 var(--red-dark),
         0 0 0 5px var(--gold),
-        0 0 40px rgba(248, 178, 41, 0.6);
+        0 0 40px rgba(214, 169, 64, 0.6);
 }
 
 button.again:active {

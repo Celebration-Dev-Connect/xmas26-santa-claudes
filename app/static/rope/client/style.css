@@ -1,9 +1,9 @@
 :root {
-    --red: #d42426;
-    --red-dark: #8f1416;
-    --green: #146b3a;
-    --gold: #f8b229;
-    --snow: #fffdf7;
+    --red: #b01e28;
+    --red-dark: #5e1016;
+    --green: #24572f;
+    --gold: #d6a940;
+    --snow: #f6eedb;
 }
 
 * {
@@ -15,7 +15,9 @@ body {
     margin: 0;
     height: 100%;
     overflow: hidden;
-    background: radial-gradient(ellipse at top, #12324a 0%, #07131f 70%);
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 3vw, transparent 3vw 6vw),
+        radial-gradient(ellipse at top, #6e1a20 0%, #3a0b0f 75%);
     font-family: "DynaPuff", "Nunito", sans-serif;
     -webkit-user-select: none;
     user-select: none;
@@ -67,7 +69,7 @@ body {
         inset 0 0 0 clamp(12px, 3.4vmin, 26px) var(--gold),
         0 18px 0 var(--red-dark),
         0 24px 50px rgba(0, 0, 0, 0.6),
-        0 0 80px rgba(248, 178, 41, 0.25);
+        0 0 80px rgba(214, 169, 64, 0.25);
     transition:
         transform 60ms ease-out,
         box-shadow 60ms ease-out;
@@ -88,14 +90,14 @@ body {
         inset 0 0 0 clamp(12px, 3.4vmin, 26px) var(--gold),
         0 4px 0 var(--red-dark),
         0 8px 20px rgba(0, 0, 0, 0.6),
-        0 0 120px rgba(248, 178, 41, 0.55);
+        0 0 120px rgba(214, 169, 64, 0.55);
 }
 
 .pull .label {
     display: inline-block;
     padding: 0.15em 0.45em 0.25em;
     border-radius: 0.4em;
-    background: rgba(143, 20, 22, 0.55);
+    background: rgba(94, 16, 22, 0.55);
     backdrop-filter: blur(2px);
 }
 
@@ -109,15 +111,15 @@ body {
     filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.4));
 }
 
-/* Team Elf: the button's colours are var-driven, so swap them. */
+/* Team Noel: the button's colours are var-driven, so swap them. */
 body.team-green .pull {
-    --red: #1f9d55;
-    --red-dark: #0c4d28;
-    --green: #d42426;
+    --red: #2e6b3c;
+    --red-dark: #163a20;
+    --green: #b01e28;
 }
 
 body.team-green .pull .label {
-    background: rgba(12, 77, 40, 0.6);
+    background: rgba(22, 58, 32, 0.6);
 }
 
 .team-badge {
@@ -136,20 +138,37 @@ body.team-green .pull .label {
     transition: background 300ms;
 }
 
+/* Team icons: a face photo cut to a circle, sized like the emoji it replaced */
+.team-face {
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: -0.15em;
+}
+
+.team-face.red {
+    box-shadow: 0 0 0 0.08em var(--red);
+}
+
+.team-face.green {
+    box-shadow: 0 0 0 0.08em var(--green);
+}
+
 body.team-red .team-badge {
-    background: #d42426;
+    background: #b01e28;
     box-shadow:
-        0 6px 0 #8f1416,
+        0 6px 0 #5e1016,
         0 0 0 3px var(--gold),
-        0 0 30px rgba(212, 36, 38, 0.6);
+        0 0 30px rgba(176, 30, 40, 0.6);
 }
 
 body.team-green .team-badge {
-    background: #1f9d55;
+    background: #2e6b3c;
     box-shadow:
-        0 6px 0 #0c4d28,
+        0 6px 0 #163a20,
         0 0 0 3px var(--gold),
-        0 0 30px rgba(31, 157, 85, 0.6);
+        0 0 30px rgba(46, 107, 60, 0.6);
 }
 
 body:not(.team-red):not(.team-green) .team-badge {
@@ -198,11 +217,11 @@ body.over .round-note {
     white-space: nowrap;
     color: #5a3a00;
     font-size: clamp(1.4rem, 7.2vmin, 3.6rem);
-    background: linear-gradient(160deg, #fff3b0 0%, #f8b229 45%, #c98a0b 100%);
+    background: linear-gradient(160deg, #fff3b0 0%, #d6a940 45%, #c98a0b 100%);
     box-shadow:
         0 8px 0 #8a5c00,
         0 0 0 4px var(--snow),
-        0 0 60px rgba(248, 178, 41, 0.8);
+        0 0 60px rgba(214, 169, 64, 0.8);
     z-index: 1;
     animation: top-pop 600ms cubic-bezier(0.2, 1.6, 0.4, 1);
 }
@@ -329,7 +348,7 @@ body.hot .lights li {
     background: radial-gradient(
         circle,
         transparent 58%,
-        rgba(248, 178, 41, calc(var(--heat) * 0.9)) 64%,
+        rgba(214, 169, 64, calc(var(--heat) * 0.9)) 64%,
         transparent 72%
     );
     pointer-events: none;
@@ -345,7 +364,7 @@ body.hot .lights li {
     font-size: clamp(1.15rem, 5vmin, 2.5rem);
     text-shadow:
         0 3px 0 var(--red-dark),
-        0 0 20px rgba(248, 178, 41, 0.6);
+        0 0 20px rgba(214, 169, 64, 0.6);
     pointer-events: none;
     opacity: 0;
     transition: opacity 200ms;

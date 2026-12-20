@@ -4,8 +4,8 @@ import { io } from "socket.io-client";
 const KINDS = [
 	{
 		name: "Red Square",
-		color: "#d42426",
-		dark: "#8f1416",
+		color: "#b01e28",
+		dark: "#5e1016",
 		shape: "square",
 	},
 	{
@@ -16,13 +16,13 @@ const KINDS = [
 	},
 	{
 		name: "Green Triangle",
-		color: "#1f9d55",
-		dark: "#0c4d28",
+		color: "#2e6b3c",
+		dark: "#163a20",
 		shape: "triangle",
 	},
 	{
 		name: "Gold Star",
-		color: "#f8b229",
+		color: "#d6a940",
 		dark: "#a66f00",
 		shape: "star",
 	},
@@ -41,10 +41,10 @@ function giftSVG(k) {
 	return `<svg viewBox="0 0 100 100" role="img" aria-label="${KINDS[k].name} gift">
 <defs><clipPath id="${id}">${SHAPES[shape]}</clipPath></defs>
 <g fill="${color}" stroke="${dark}" stroke-width="3">${SHAPES[shape]}</g>
-<g clip-path="url(#${id})" fill="#fffdf7" opacity=".95">
+<g clip-path="url(#${id})" fill="#f6eedb" opacity=".95">
 <rect x="45" y="0" width="10" height="100"/><rect x="0" y="53" width="100" height="10"/>
 </g>
-<g fill="#fffdf7" stroke="#d8d2c0" stroke-width="2">
+<g fill="#f6eedb" stroke="#d8d2c0" stroke-width="2">
 <ellipse cx="40" cy="16" rx="11" ry="7" transform="rotate(-25 40 16)"/>
 <ellipse cx="60" cy="16" rx="11" ry="7" transform="rotate(25 60 16)"/>
 <circle cx="50" cy="18" r="5"/>
@@ -57,7 +57,7 @@ function houseSVG(k) {
 	return `<svg viewBox="0 0 120 100" aria-hidden="true">
 <rect x="80" y="8" width="14" height="26" fill="#7a3b2a" stroke="#4a2017" stroke-width="2"/>
 <polygon points="10,48 60,10 110,48" fill="${color}" stroke="${dark}" stroke-width="3"/>
-<path d="M14 46 L60 13 L106 46" fill="none" stroke="#fffdf7" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+<path d="M14 46 L60 13 L106 46" fill="none" stroke="#f6eedb" stroke-width="4" stroke-linecap="round" opacity=".9"/>
 <rect x="20" y="46" width="80" height="50" fill="#f2e6cf" stroke="#b9a785" stroke-width="2"/>
 <rect x="50" y="64" width="20" height="32" rx="3" fill="${dark}"/>
 <g transform="translate(24 52) scale(.24)" fill="${color}" stroke="${dark}" stroke-width="6">${SHAPES[shape]}</g>
@@ -110,13 +110,13 @@ let clockEndsAt = null;
 const TEAMS = [
 	{
 		cls: "team-red",
-		name: "Team Santa",
-		emoji: "🎅",
+		name: "Team Isaac",
+		img: "/app/static/faces/isaac.jpg",
 	},
 	{
 		cls: "team-green",
-		name: "Team Elf",
-		emoji: "🧝",
+		name: "Team Noel",
+		img: "/app/static/faces/noel.jpg",
 	},
 ];
 
@@ -141,7 +141,11 @@ socket.on("team_info", ({ team }) => {
 	const t = TEAMS[team];
 	document.body.classList.remove(...TEAMS.map((x) => x.cls));
 	document.body.classList.add(t.cls);
-	$("badge").textContent = `${t.emoji} ${t.name}`;
+	const face = document.createElement("img");
+	face.className = `team-face ${t.cls.replace("team-", "")}`;
+	face.src = t.img;
+	face.alt = "";
+	$("badge").replaceChildren(face, ` ${t.name}`);
 	if (isNew || shuffled) shout(`${t.name.toUpperCase()}!`);
 	shuffled = false;
 });
@@ -173,8 +177,8 @@ socket.on("round", (r) => {
 	document.body.classList.toggle("waiting", phase === "waiting");
 	if (phase === "over") {
 		const names = {
-			red: "Team Santa wins!",
-			green: "Team Elf wins!",
+			red: "Team Isaac wins!",
+			green: "Team Noel wins!",
 			tie: "It's a tie!",
 		};
 		$("overTitle").textContent = names[r.winner];
@@ -337,7 +341,7 @@ setInterval(() => {
 }, 200);
 
 // ---- Lights and snow ----
-const LIGHT_COLORS = ["#d42426", "#f8b229", "#1f9d55", "#3fa9f5", "#ff7ad9"];
+const LIGHT_COLORS = ["#b01e28", "#d6a940", "#2e6b3c", "#3fa9f5", "#ff7ad9"];
 for (let i = 0; i < 14; i++) {
 	const li = document.createElement("li");
 	li.style.setProperty("--c", LIGHT_COLORS[i % LIGHT_COLORS.length]);

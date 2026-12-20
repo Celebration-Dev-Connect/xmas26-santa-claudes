@@ -1,8 +1,8 @@
 :root {
-    --gold: #f8b229;
-    --snow: #fffdf7;
-    --red: #d42426;
-    --c: #f8b229;
+    --gold: #d6a940;
+    --snow: #f6eedb;
+    --red: #b01e28;
+    --c: #d6a940;
 }
 
 * {
@@ -14,7 +14,9 @@ body {
     margin: 0;
     height: 100%;
     overflow: hidden;
-    background: radial-gradient(ellipse at top, #3a1f14 0%, #1a0d08 75%);
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 3vw, transparent 3vw 6vw),
+        radial-gradient(ellipse at top, #6e1a20 0%, #3a0b0f 75%);
     color: var(--snow);
     font-family: "DynaPuff", "Nunito", sans-serif;
     -webkit-user-select: none;
@@ -718,7 +720,7 @@ body.over .over {
     font-size: clamp(1.8rem, 8.5vw, 3.55rem);
     line-height: 1;
     text-shadow:
-        0 6px 0 #8f1416,
+        0 6px 0 #5e1016,
         0 0 40px var(--gold);
 }
 

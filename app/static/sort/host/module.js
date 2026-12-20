@@ -8,8 +8,8 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KINDS = [
 	{
 		name: "Red Square",
-		color: "#d42426",
-		dark: "#8f1416",
+		color: "#b01e28",
+		dark: "#5e1016",
 		shape: "square",
 	},
 	{
@@ -20,13 +20,13 @@ const KINDS = [
 	},
 	{
 		name: "Green Triangle",
-		color: "#1f9d55",
-		dark: "#0c4d28",
+		color: "#2e6b3c",
+		dark: "#163a20",
 		shape: "triangle",
 	},
 	{
 		name: "Gold Star",
-		color: "#f8b229",
+		color: "#d6a940",
 		dark: "#a66f00",
 		shape: "star",
 	},
@@ -45,8 +45,8 @@ function giftSVG(k) {
 	return `<svg viewBox="0 0 100 100">
 <defs><clipPath id="${id}">${SHAPES[shape]}</clipPath></defs>
 <g fill="${color}" stroke="${dark}" stroke-width="3">${SHAPES[shape]}</g>
-<g clip-path="url(#${id})" fill="#fffdf7"><rect x="45" y="0" width="10" height="100"/><rect x="0" y="53" width="100" height="10"/></g>
-<g fill="#fffdf7" stroke="#d8d2c0" stroke-width="2">
+<g clip-path="url(#${id})" fill="#f6eedb"><rect x="45" y="0" width="10" height="100"/><rect x="0" y="53" width="100" height="10"/></g>
+<g fill="#f6eedb" stroke="#d8d2c0" stroke-width="2">
   <ellipse cx="40" cy="16" rx="11" ry="7" transform="rotate(-25 40 16)"/>
   <ellipse cx="60" cy="16" rx="11" ry="7" transform="rotate(25 60 16)"/>
   <circle cx="50" cy="18" r="5"/>
@@ -63,9 +63,9 @@ function houseSVG(k) {
 	const { color, dark, shape } = KINDS[k];
 	return `<svg viewBox="0 0 120 100">
 <rect x="80" y="8" width="14" height="26" fill="#7a3b2a" stroke="#4a2017" stroke-width="2"/>
-<rect x="78" y="6" width="18" height="5" rx="1" fill="#fffdf7"/>
+<rect x="78" y="6" width="18" height="5" rx="1" fill="#f6eedb"/>
 <polygon points="10,48 60,10 110,48" fill="${color}" stroke="${dark}" stroke-width="3"/>
-<path d="M14 46 L60 13 L106 46" fill="none" stroke="#fffdf7" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+<path d="M14 46 L60 13 L106 46" fill="none" stroke="#f6eedb" stroke-width="4" stroke-linecap="round" opacity=".9"/>
 <rect x="20" y="46" width="80" height="50" fill="#f2e6cf" stroke="#b9a785" stroke-width="2"/>
 <rect x="50" y="64" width="20" height="32" rx="3" fill="${dark}"/>
 <circle cx="66" cy="81" r="1.6" fill="${color}"/>
@@ -348,8 +348,8 @@ function drawClock(now) {
 function celebrate(team) {
 	$("win").className = `win ${team}`;
 	$("winTitle").textContent = {
-		red: "Team Santa wins!",
-		green: "Team Elf wins!",
+		red: "Team Isaac wins!",
+		green: "Team Noel wins!",
 		tie: "It's a tie!",
 	}[team];
 	$("winSub").textContent =
@@ -402,16 +402,19 @@ const confetti = [];
 function launchConfetti(team) {
 	if (reduced) return;
 	const colors = {
-		red: ["#d42426", "#ff6b6b", "#fffdf7", "#f8b229"],
-		green: ["#1f9d55", "#6ee7a0", "#fffdf7", "#f8b229"],
-		tie: ["#d42426", "#1f9d55", "#fffdf7", "#f8b229"],
+		red: ["#b01e28", "#ff6b6b", "#f6eedb", "#d6a940"],
+		green: ["#2e6b3c", "#8fcf9c", "#f6eedb", "#d6a940"],
+		tie: ["#b01e28", "#2e6b3c", "#f6eedb", "#d6a940"],
 	}[team];
 	for (let i = 0; i < 260; i++) {
+		// A round burst: random direction and speed, wide enough to reach the screen edges
+		const a = Math.random() * Math.PI * 2,
+			sp = Math.sqrt(Math.random());
 		confetti.push({
 			x: cc.width / 2,
 			y: cc.height * 0.55,
-			vx: (Math.random() - 0.5) * 28 * devicePixelRatio,
-			vy: (-Math.random() * 26 - 6) * devicePixelRatio,
+			vx: (Math.cos(a) * sp * cc.width) / 130,
+			vy: (Math.sin(a) * sp * 28 - 12) * devicePixelRatio,
 			s: (6 + Math.random() * 8) * devicePixelRatio,
 			r: Math.random() * Math.PI,
 			vr: (Math.random() - 0.5) * 0.4,
@@ -443,7 +446,7 @@ function drawConfetti() {
 }
 
 // ---- Lights and snow ----
-const LIGHT_COLORS = ["#d42426", "#f8b229", "#1f9d55", "#3fa9f5", "#ff7ad9"];
+const LIGHT_COLORS = ["#b01e28", "#d6a940", "#2e6b3c", "#3fa9f5", "#ff7ad9"];
 for (let i = 0; i < 28; i++) {
 	const li = document.createElement("li");
 	li.style.setProperty("--c", LIGHT_COLORS[i % LIGHT_COLORS.length]);

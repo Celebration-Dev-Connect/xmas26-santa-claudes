@@ -1,9 +1,9 @@
 :root {
-    --gold: #f8b229;
-    --snow: #fffdf7;
-    --red: #d42426;
-    --red-dark: #8f1416;
-    --green: #1f9d55;
+    --gold: #d6a940;
+    --snow: #f6eedb;
+    --red: #b01e28;
+    --red-dark: #5e1016;
+    --green: #2e6b3c;
 }
 
 * {
@@ -15,7 +15,9 @@ body {
     margin: 0;
     height: 100%;
     overflow: hidden;
-    background: radial-gradient(ellipse at top, #4a2818 0%, #1f0f08 75%);
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 3vw, transparent 3vw 6vw),
+        radial-gradient(ellipse at top, #6e1a20 0%, #3a0b0f 75%);
     color: var(--snow);
     font-family: "DynaPuff", "Nunito", sans-serif;
     user-select: none;
@@ -117,7 +119,7 @@ h1 {
     font-size: clamp(1.15rem, 2.4vw, 2.2rem);
     text-shadow:
         0 4px 0 var(--red-dark),
-        0 0 30px rgba(248, 178, 41, 0.5);
+        0 0 30px rgba(214, 169, 64, 0.5);
 }
 
 .clock {
@@ -129,7 +131,7 @@ h1 {
     background: rgba(0, 0, 0, 0.35);
     box-shadow:
         0 0 0 4px var(--gold),
-        0 0 40px rgba(248, 178, 41, 0.35);
+        0 0 40px rgba(214, 169, 64, 0.35);
 }
 
 body.final .clock {
@@ -166,7 +168,7 @@ body.final .clock {
     font-variant-numeric: tabular-nums;
     text-shadow:
         0 6px 0 var(--red-dark),
-        0 0 40px rgba(248, 178, 41, 0.6);
+        0 0 40px rgba(214, 169, 64, 0.6);
 }
 
 .goal .num.bump {
@@ -298,7 +300,7 @@ body.hot .belt {
 .station.starved {
     box-shadow:
         inset 0 0 0 3px var(--red),
-        0 0 40px rgba(212, 36, 38, 0.6);
+        0 0 40px rgba(176, 30, 40, 0.6);
 }
 
 .station.starved .need {
@@ -636,7 +638,7 @@ button.again {
     box-shadow:
         0 8px 0 var(--red-dark),
         0 0 0 5px var(--gold),
-        0 0 40px rgba(248, 178, 41, 0.6);
+        0 0 40px rgba(214, 169, 64, 0.6);
 }
 
 button.again:active {

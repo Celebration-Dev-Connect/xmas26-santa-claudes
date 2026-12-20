@@ -4,8 +4,9 @@
 //   const lobby = createLobby({ title: "Tug of War", joinUrl: `${SERVER}/` });
 //   lobby.update({ red: 3, green: 2 });
 //
-// Teams default to Team Santa (red) and Team Elf (green); pass `teams` for others:
+// Teams default to Team Isaac (red) and Team Noel (green); pass `teams` for others:
 //   createLobby({ ..., teams: [{ id: "mix", name: "Batter", face: "🥣", color: "#f8b229" }, ...] })
+// A team with `img` shows that photo, cut to a circle, instead of its `face` emoji.
 //   lobby.show(true);
 import qrcode from "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm";
 
@@ -14,7 +15,7 @@ const CSS = `
   position: fixed; inset: 0; z-index: 20;
   display: none; align-items: center; justify-content: center; gap: 5vw;
   padding: 8vh 5vw 5vh;
-  background: radial-gradient(ellipse at top, rgba(18,50,74,.92), rgba(7,19,31,.96) 70%);
+  background: radial-gradient(ellipse at top, rgba(95,20,20,.92), rgba(60,6,6,.96) 70%);
   color: #fffdf7; font-family: 'DynaPuff', 'Nunito', sans-serif;
 }
 .lobby.show { display: flex; }
@@ -38,6 +39,7 @@ const CSS = `
   box-shadow: inset 0 0 0 4px var(--c), 0 0 40px color-mix(in srgb, var(--c) 35%, transparent);
 }
 .lobby .team .name { font-size: clamp(1rem, 1.9vw, 1.75rem); color: color-mix(in srgb, var(--c) 55%, white); }
+.lobby .team-face { width: 1em; height: 1em; border-radius: 50%; object-fit: cover; vertical-align: -0.15em; }
 .lobby .team .count { font-size: clamp(2.5rem, 5.8vw, 5.4rem); line-height: 1; font-variant-numeric: tabular-nums; transform-origin: left center; }
 .lobby.many .team .count { font-size: clamp(1.75rem, 3.6vw, 3.3rem); }
 .lobby.many .team .name { font-size: clamp(0.85rem, 1.4vw, 1.45rem); }
@@ -60,17 +62,28 @@ const MAX_FACES = 24;
 const TWO_TEAMS = [
 	{
 		id: "red",
-		name: "Team Santa",
-		face: "🎅",
+		name: "Team Isaac",
+		img: "/app/static/faces/isaac.jpg",
 		color: "#d42426",
 	},
 	{
 		id: "green",
-		name: "Team Elf",
-		face: "🧝",
+		name: "Team Noel",
+		img: "/app/static/faces/noel.jpg",
 		color: "#1f9d55",
 	},
 ];
+
+// A team's icon: its photo cut to a circle if it has one, otherwise its emoji.
+function faceEl(team) {
+	if (!team.img) return document.createTextNode(team.face);
+	const img = document.createElement("img");
+	img.className = "team-face";
+	img.src = team.img;
+	img.alt = "";
+	img.style.boxShadow = `0 0 0 0.08em ${team.color}`;
+	return img;
+}
 
 export function createLobby({ title, joinUrl, teams = TWO_TEAMS }) {
 	const style = document.createElement("style");
@@ -104,14 +117,14 @@ export function createLobby({ title, joinUrl, teams = TWO_TEAMS }) {
 		box.dataset.team = team.id;
 		box.style.setProperty("--c", team.color);
 		box.innerHTML = `<div class="name"></div><div class="count">0</div><div class="joined">joined</div><div class="crowd"></div>`;
-		box.querySelector(".name").textContent = `${team.face} ${team.name}`;
+		box.querySelector(".name").replaceChildren(faceEl(team), ` ${team.name}`);
 		el.querySelector(".teams").appendChild(box);
 	}
 	el.querySelector(".url").textContent = joinUrl;
 	document.body.appendChild(el);
 
 	const counts = Object.fromEntries(teams.map((t) => [t.id, 0]));
-	const FACE = Object.fromEntries(teams.map((t) => [t.id, t.face]));
+	const TEAM = Object.fromEntries(teams.map((t) => [t.id, t]));
 
 	function setTeam(team, n) {
 		const box = el.querySelector(`.team[data-team="${team}"]`);
@@ -133,7 +146,7 @@ export function createLobby({ title, joinUrl, teams = TWO_TEAMS }) {
 		while (crowd.children.length < faces) {
 			const face = document.createElement("span");
 			face.className = "face";
-			face.textContent = FACE[team];
+			face.appendChild(faceEl(TEAM[team]));
 			crowd.appendChild(face);
 		}
 		if (n > MAX_FACES) {

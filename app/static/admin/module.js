@@ -23,12 +23,14 @@ const ROUND_TIME = {
 const RED_GREEN = [
 	{
 		id: "red",
-		name: "🎅 Team Santa",
+		name: "Team Isaac",
+		img: "/app/static/faces/isaac.jpg",
 		color: "#d42426",
 	},
 	{
 		id: "green",
-		name: "🧝 Team Elf",
+		name: "Team Noel",
+		img: "/app/static/faces/noel.jpg",
 		color: "#1f9d55",
 	},
 ];
@@ -75,6 +77,7 @@ const GAMES = [
 	{
 		id: "sort",
 		name: "🎁 Chimney Express",
+		hidden: true, // not shown on the admin page for now
 		ns: "/sort",
 		event: "sort",
 		host: "/sort/host",
@@ -98,6 +101,7 @@ const GAMES = [
 	{
 		id: "cookies",
 		name: "🍪 Cookie Factory",
+		hidden: true, // not shown on the admin page for now
 		ns: "/cookie",
 		event: "bakery",
 		host: "/cookie/host",
@@ -169,8 +173,8 @@ const GAMES = [
 	},
 ];
 const WINNERS = {
-	red: "Team Santa won",
-	green: "Team Elf won",
+	red: "Team Isaac won",
+	green: "Team Noel won",
 	tie: "It's a tie",
 };
 
@@ -180,6 +184,7 @@ const fmt = (secs) => {
 };
 
 for (const game of GAMES) {
+	if (game.hidden) continue;
 	const card = document.createElement("section");
 	card.className = "game offline";
 	card.innerHTML = `
@@ -188,7 +193,7 @@ for (const game of GAMES) {
 <div class="teams">${game.teams
 		.map(
 			(t) => `
-  <div class="team" style="--c:${t.color}"><div class="name">${t.name}</div>
+  <div class="team" style="--c:${t.color}"><div class="name">${t.img ? `<img class="team-face ${t.id}" src="${t.img}" alt="" /> ` : ""}${t.name}</div>
     <div class="num" data-k="players-${t.id}">0</div><div class="what">players</div>
     <div class="num" data-k="score-${t.id}">0</div><div class="what">${game.scoreName}</div></div>`,
 		)

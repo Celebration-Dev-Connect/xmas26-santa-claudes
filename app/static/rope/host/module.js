@@ -55,8 +55,8 @@ socket.on("tug", (s) => {
 	if (greenUp) bump($("greenScore"));
 	$("redPlayers").textContent = s.players.red;
 	$("greenPlayers").textContent = s.players.green;
-	setCrew($("redCrew"), "🎅", s.players.red);
-	setCrew($("greenCrew"), "🧝", s.players.green);
+	setCrew($("redCrew"), "red", s.players.red);
+	setCrew($("greenCrew"), "green", s.players.green);
 
 	const now = performance.now();
 	history.push([now, red, green]);
@@ -83,7 +83,7 @@ function commentary() {
 	$("gap").innerHTML =
 		diff === 0
 			? `<span class="big">⚖️</span>Dead even`
-			: `<span class="big">${diff < 0 ? "⬅️" : "➡️"}</span><b class="lead ${diff < 0 ? "red" : "green"}">${Math.abs(diff)}</b><span class="dash">—</span>${diff < 0 ? "Santa" : "Elves"} ahead`;
+			: `<span class="big">${diff < 0 ? "⬅️" : "➡️"}</span><b class="lead ${diff < 0 ? "red" : "green"}">${Math.abs(diff)}</b><span class="dash">—</span>${diff < 0 ? "Isaac" : "Noel"} ahead`;
 
 	const t = target();
 	const danger = t <= -0.75 ? "red" : t >= 0.75 ? "green" : null;
@@ -108,16 +108,23 @@ function rates() {
 }
 
 // ---- Crews: one puller per player, up to 6 shown ----
-function setCrew(el, emoji, count) {
+// Each puller is the team's face, cut to a circle.
+const FACES = {
+	red: "/app/static/faces/isaac.jpg",
+	green: "/app/static/faces/noel.jpg",
+};
+
+function setCrew(el, team, count) {
 	const want = Math.max(1, Math.min(6, count));
 	if (el.children.length === want && el.dataset.idle === String(count === 0))
 		return;
 	el.dataset.idle = String(count === 0);
 	el.innerHTML = "";
 	for (let i = 0; i < want; i++) {
-		const p = document.createElement("span");
-		p.className = "puller" + (count === 0 ? " idle" : "");
-		p.textContent = emoji;
+		const p = document.createElement("img");
+		p.className = `puller team-face ${team}` + (count === 0 ? " idle" : "");
+		p.src = FACES[team];
+		p.alt = "";
 		p.style.setProperty("--d", `${-i * 0.17}s`);
 		el.appendChild(p);
 	}
@@ -204,7 +211,7 @@ function frame(now) {
 	fill.style.background =
 		shown < 0
 			? "linear-gradient(90deg, #ff6b6b, var(--red))"
-			: "linear-gradient(90deg, var(--green), #6ee7a0)";
+			: "linear-gradient(90deg, var(--green), #8fcf9c)";
 	fill.style.boxShadow = `0 0 20px ${shown < 0 ? "var(--red)" : "var(--green)"}`;
 
 	drawConfetti();
@@ -241,8 +248,8 @@ const pulledAllTheWay = () => Math.abs(green - red) >= margin;
 function celebrate(team) {
 	$("win").className = `win ${team}`;
 	$("winTitle").textContent = {
-		red: "Team Santa wins!",
-		green: "Team Elf wins!",
+		red: "Team Isaac wins!",
+		green: "Team Noel wins!",
 		tie: "It's a tie!",
 	}[team];
 	$("winSub").textContent =
@@ -275,16 +282,19 @@ const confetti = [];
 function launchConfetti(team) {
 	if (reduced) return;
 	const colors = {
-		red: ["#d42426", "#ff6b6b", "#fffdf7", "#f8b229"],
-		green: ["#1f9d55", "#6ee7a0", "#fffdf7", "#f8b229"],
-		tie: ["#d42426", "#1f9d55", "#fffdf7", "#f8b229"],
+		red: ["#b01e28", "#ff6b6b", "#f6eedb", "#d6a940"],
+		green: ["#2e6b3c", "#8fcf9c", "#f6eedb", "#d6a940"],
+		tie: ["#b01e28", "#2e6b3c", "#f6eedb", "#d6a940"],
 	}[team];
 	for (let i = 0; i < 260; i++) {
+		// A round burst: random direction and speed, wide enough to reach the screen edges
+		const a = Math.random() * Math.PI * 2,
+			sp = Math.sqrt(Math.random());
 		confetti.push({
 			x: cc.width / 2,
 			y: cc.height * 0.55,
-			vx: (Math.random() - 0.5) * 28 * devicePixelRatio,
-			vy: (-Math.random() * 26 - 6) * devicePixelRatio,
+			vx: (Math.cos(a) * sp * cc.width) / 130,
+			vy: (Math.sin(a) * sp * 28 - 12) * devicePixelRatio,
 			s: (6 + Math.random() * 8) * devicePixelRatio,
 			r: Math.random() * Math.PI,
 			vr: (Math.random() - 0.5) * 0.4,
@@ -316,7 +326,7 @@ function drawConfetti() {
 }
 
 // ---- Lights ----
-const LIGHT_COLORS = ["#d42426", "#f8b229", "#1f9d55", "#3fa9f5", "#ff7ad9"];
+const LIGHT_COLORS = ["#b01e28", "#d6a940", "#2e6b3c", "#3fa9f5", "#ff7ad9"];
 const lights = $("lights");
 for (let i = 0; i < 28; i++) {
 	const li = document.createElement("li");
@@ -374,5 +384,5 @@ addEventListener("resize", resize);
 resize();
 if (!reduced) snow();
 
-setCrew($("redCrew"), "🎅", 0);
-setCrew($("greenCrew"), "🧝", 0);
+setCrew($("redCrew"), "red", 0);
+setCrew($("greenCrew"), "green", 0);

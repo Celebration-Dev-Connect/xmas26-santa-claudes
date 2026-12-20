@@ -48,17 +48,17 @@ socket.on("rebalance", ({ team }) => {
 socket.on("disconnect", (reason) => {
 	if (reason === "io server disconnect") socket.connect();
 });
-// team_info.team: 0 = red (Team Santa), 1 = green (Team Elf)
+// team_info.team: 0 = red (Team Isaac), 1 = green (Team Noel)
 const TEAMS = [
 	{
 		cls: "team-red",
-		name: "Team Santa",
-		emoji: "🎅",
+		name: "Team Isaac",
+		img: "/app/static/faces/isaac.jpg",
 	},
 	{
 		cls: "team-green",
-		name: "Team Elf",
-		emoji: "🧝",
+		name: "Team Noel",
+		img: "/app/static/faces/noel.jpg",
 	},
 ];
 // The admin starts each round; clicks only count while it's running.
@@ -74,8 +74,8 @@ socket.on("round", (r) => {
 	document.body.classList.toggle("waiting", phase === "waiting");
 	document.body.classList.toggle("over", phase === "over");
 	const names = {
-		red: "Team Santa won!",
-		green: "Team Elf won!",
+		red: "Team Isaac won!",
+		green: "Team Noel won!",
 		tie: "It's a tie!",
 	};
 	document.getElementById("roundNote").textContent =
@@ -102,8 +102,13 @@ socket.on("team_info", ({ team }) => {
 	const t = TEAMS[team];
 	document.body.classList.remove(...TEAMS.map((x) => x.cls));
 	document.body.classList.add(t.cls);
-	document.getElementById("teamBadge").textContent =
-		`${t.emoji} You're on ${t.name}`;
+	const face = document.createElement("img");
+	face.className = `team-face ${t.cls.replace("team-", "")}`;
+	face.src = t.img;
+	face.alt = "";
+	document
+		.getElementById("teamBadge")
+		.replaceChildren(face, ` You're on ${t.name}`);
 	button.setAttribute("aria-label", `Pull for ${t.name}`);
 	// Only celebrate a fresh assignment, not a refresh or reconnect onto the same team.
 	if (isNew || shuffled) shout(`${t.name.toUpperCase()}!`);
